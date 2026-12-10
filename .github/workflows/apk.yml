@@ -95,9 +95,9 @@ jobs:
           import android.webkit.WebViewClient;
 
           public class MainActivity extends Activity {
-              // The khata runs on Google Apps Script; this app shows it in its own browser view.
+              // The khata page is hosted on GitHub Pages (no Google banner); it saves data through Google Apps Script.
               private static final String APP_URL =
-                  "https://script.google.com/macros/s/AKfycbwrds3N3SK6O8wLUSxMXe2dHPVHOkuKcmK4D96a0cKzxps-u7XNqg7CCE8YaqwqRULqmA/exec";
+                  "https://sreeramdut2027-create.github.io/khata-app/";
               private WebView web;
 
               @Override
@@ -120,7 +120,7 @@ jobs:
                           String host = u.getHost() == null ? "" : u.getHost();
                           boolean isWeb = "https".equals(scheme) || "http".equals(scheme);
                           boolean inApp = isWeb && !host.equals("docs.google.com")
-                              && (host.endsWith("google.com") || host.endsWith("googleusercontent.com"));
+                              && (host.endsWith("google.com") || host.endsWith("googleusercontent.com") || host.equals("sreeramdut2027-create.github.io"));
                           if (inApp) return false;
                           try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
                           return true;
