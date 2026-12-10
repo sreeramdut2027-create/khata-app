@@ -116,6 +116,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </section>
 <section id="vJob" hidden>
 <div class="bar"><button class="pri addw" id="jAdd" data-k="jAddBtn"></button></div>
+<div class="box" id="jToday"></div>
 <div class="ledger" id="jList"></div>
 <p class="note" data-k="jNote"></p>
 </section>
@@ -204,6 +205,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <h2 id="jTitle"></h2>
 <label for="jfParty" data-k="jParty"></label><input id="jfParty" list="jparties"><datalist id="jparties"></datalist>
 <div class="box" id="jSum" hidden></div>
+<div id="gJwho"><label data-k="jWho"></label><div class="seg aseg" id="jWhoSeg"><button type="button" data-w="karigar"></button><button type="button" data-w="vyapari"></button></div></div>
 <hr class="hr">
 <div class="seg" id="jSeg"><button type="button" data-d="out"></button><button type="button" data-d="in"></button><button type="button" data-d="pay"></button></div>
 <div class="two">
@@ -215,7 +217,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div><label for="jfUnit" data-k="jUnit"></label><input id="jfUnit" list="junits"><datalist id="junits"></datalist></div>
 </div>
 <div class="two" id="jRateRow">
-<div><label for="jfRate" data-k="jRate"></label><input id="jfRate" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="jfRate" id="jfRateL" data-k="jRate"></label><input id="jfRate" type="number" inputmode="decimal" min="0" step="any"></div>
 <div><label for="jfAmt" id="jfAmtL"></label><input id="jfAmt" type="number" inputmode="decimal" min="0" step="any"></div>
 </div>
 <div class="err" id="jErr"></div>
@@ -315,22 +317,22 @@ dueL:'इसमें उधार कितना',dueAll:'पूरा उध�
 catEditBtn:'बदलें',catTitle:'कैटेगरी',catName:'नई कैटेगरी का नाम',catDup:'यह कैटेगरी पहले से है।',catUsed:'यह कैटेगरी पुरानी एंट्री में लगी है, वहाँ नाम वैसा ही रहेगा।',
 toGet:'लेना है',toGive:'देना है',settled:'हिसाब बराबर',totGet:'कुल लेना',totGive:'कुल देना',noP:'अभी कोई उधार बाकी नहीं।',
 gotMoney:'पैसा मिला',gaveMoney:'पैसा दिया',waRemind:'WhatsApp पर याद दिलाएँ',waSend:'WhatsApp पर भेजें',copy:'कॉपी करें',copied:'कॉपी हो गया',
-jAddBtn:'+ नई जॉब वर्क एंट्री',jNote:'कारीगर/कंपनी पर टैप करके माल भेजा, माल आया और मज़दूरी लिखें। मज़दूरी देते ही वह खर्च में भी जुड़ जाती है।',
+jAddBtn:'+ नई जॉब वर्क एंट्री',jNote:'नया नाम जोड़ते समय चुनें — कारीगर को काम दिया या व्यापारी से काम लिया। फिर माल आया/भेजा और मज़दूरी लिखें — मज़दूरी अपने आप खर्च या जमा में जुड़ जाती है।',
 jParty:'कारीगर / कंपनी का नाम',jItem:'माल / काम',jQty:'कितना',jUnit:'यूनिट (मीटर, नग, किलो)',jRate:'रेट प्रति यूनिट ₹',jAmt:'मज़दूरी ₹',jAddLine:'+ जोड़ें',
 jOut:'माल भेजा',jIn:'माल आया',jPay:'मज़दूरी दी',jSent:'भेजा',jBack:'आया',jPend:'बाकी माल',jEarn:'मज़दूरी बनी',jPaid:'मज़दूरी दी',jLeft:'मज़दूरी बाकी',noJ:'अभी कोई जॉब वर्क दर्ज नहीं।',noJL:'इस कारीगर की कोई एंट्री नहीं।',
 errParty:'नाम डालें।',errJQty:'मात्रा डालें।',errJAmt:'रकम डालें।',
-from:'से',to:'तक',repFor:'की रिपोर्ट',noRep:'इस समय में कोई एंट्री नहीं।',catWise:'कैटेगरी के हिसाब से'});
+jWho:'यह किसका काम है',kar:'कारीगर',vya:'व्यापारी',jKarB:'कारीगर को काम दिया',jVyaB:'व्यापारी से काम लिया',vIn:'व्यापारी से माल आया',vOut:'काम करके माल भेजा',vPay:'मज़दूरी मिली',jHold:'हमारे पास बाकी माल',jGet:'मज़दूरी लेनी है',jRateV:'काम का रेट (प्रति यूनिट) ₹',cameToday:'आज आया माल',wentToday:'आज भेजा माल',from:'से',to:'तक',repFor:'की रिपोर्ट',noRep:'इस समय में कोई एंट्री नहीं।',catWise:'कैटेगरी के हिसाब से'});
 Object.assign(T.en,{credSale:'Sold on credit',credBuy:'Bought on credit',profit:'Profit',noCat:'No category',dueL2:'Money received or paid',tCash:'Cash in hand',tBank:'Bank / online',tabP:'Parties (credit)',tabJ:'Job work',report:'Report',
 pSearch:'Search party…',pNote:'Only people with credit marked on an entry appear here. Tap a party for the full account and to add "money received / paid".',
 dueL:'How much of this is on credit',dueAll:'All on credit',dueHelp:'Leave 0 if the money was fully received or paid.',
 catEditBtn:'Edit',catTitle:'Categories',catName:'New category name',catDup:'That category already exists.',catUsed:'Older entries keep the name they were saved with.',
 toGet:'to receive',toGive:'to pay',settled:'Settled',totGet:'Total to receive',totGive:'Total to pay',noP:'No credit outstanding.',
 gotMoney:'Money received',gaveMoney:'Money paid',waRemind:'Remind on WhatsApp',waSend:'Send on WhatsApp',copy:'Copy',copied:'Copied',
-jAddBtn:'+ New job work entry',jNote:'Tap a worker to record material sent, material returned and wages. Wages paid are added to expenses automatically.',
+jAddBtn:'+ New job work entry',jNote:'When adding a new name, pick whether you gave the work out or took it in. Then record material in/out and wages — wages post to expenses or income automatically.',
 jParty:'Worker / company name',jItem:'Material / work',jQty:'How much',jUnit:'Unit (metres, pcs, kg)',jRate:'Rate per unit ₹',jAmt:'Wages ₹',jAddLine:'+ Add',
 jOut:'Material sent',jIn:'Material back',jPay:'Wages paid',jSent:'Sent',jBack:'Back',jPend:'Still out',jEarn:'Wages earned',jPaid:'Wages paid',jLeft:'Wages due',noJ:'No job work recorded yet.',noJL:'No entries for this worker.',
 errParty:'Enter a name.',errJQty:'Enter the quantity.',errJAmt:'Enter the amount.',
-from:'From',to:'To',repFor:'report',noRep:'No entries in this period.',catWise:'By category'});
+jWho:'Whose work is this',kar:'Worker',vya:'Trader',jKarB:'We gave work out',jVyaB:'We took work in',vIn:'Material in from trader',vOut:'Finished work sent',vPay:'Wages received',jHold:'Still with us',jGet:'Wages to receive',jRateV:'Job work rate (per unit) ₹',cameToday:'Came in today',wentToday:'Sent out today',from:'From',to:'To',repFor:'report',noRep:'No entries in this period.',catWise:'By category'});
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -358,6 +360,7 @@ $('fMode').innerHTML=['cash','upi','bank','card'].map(k=>`<option value="${k}">$
 $('wfKind').innerHTML=['daily','piece','monthly'].map(k=>`<option value="${k}">${t({daily:'kDaily',piece:'kPiece',monthly:'kMonthly'}[k])}</option>`).join('');
 $('wfDel').textContent=t('delW');
 for(const b of $('jSeg').children)b.textContent=t({out:'jOut',in:'jIn',pay:'jPay'}[b.dataset.d]);
+$('jWhoSeg').children[0].textContent=t('jKarB');$('jWhoSeg').children[1].textContent=t('jVyaB');
 $('fDel').textContent=t('del');
 $('aLang').textContent=t('other');setAuth(aMode);
 render();
@@ -469,8 +472,10 @@ $('pWa').addEventListener('click',()=>{const b=partyBal(pName);
 const msg=`${pName}\n${balText(b)}\n(${t('title')} · ${meName})`;
 location.href='https://wa.me/?text='+encodeURIComponent(msg)});
 
-// ---------- job work: material out, material back, wages ----------
+// ---------- job work: both sides - work we give out, and work we take in ----------
 const jname=j=>String(j.party||'').trim();
+const JL={karigar:{out:'jOut',in:'jIn',pay:'jPay'},vyapari:{out:'vIn',in:'vOut',pay:'vPay'}};
+function jWho(name){const r=job.filter(j=>jname(j)===name)[0];return r&&r.kind==='vyapari'?'vyapari':'karigar'}
 function jCalc(name){const ls=job.filter(j=>jname(j)===name);const units={};let earn=0,paid=0;
 for(const j of ls){if(j.dir==='pay'){paid+=+j.amount||0;continue}
 const u=(j.unit||'').trim()||'-';units[u]=units[u]||{o:0,i:0};
@@ -478,33 +483,52 @@ if(j.dir==='out')units[u].o+=+j.qty||0;else{units[u].i+=+j.qty||0;earn+=+j.amoun
 return{units:units,earn:earn,paid:paid,left:Math.round((earn-paid)*100)/100}}
 const pendText=c=>Object.keys(c.units).map(u=>{const v=c.units[u],p=Math.round((v.o-v.i)*1000)/1000;
 return p?`${p} ${u==='-'?'':u}`:''}).filter(Boolean).join(', ');
+const qtyText=m=>{const k=Object.keys(m).filter(u=>m[u]);return k.length?k.map(u=>`${Math.round(m[u]*1000)/1000} ${u==='-'?'':u}`).join(', '):'0'};
+function jLastRate(n){const ls=job.filter(j=>jname(j)===n&&(+j.rate||0)>0).sort((a,b)=>(+b.at||0)-(+a.at||0));return ls.length?+ls[0].rate:0}
+// material that reached our shop today, and material that left it today
+function jTodayBox(){const d=today(),came={},went={};
+for(const j of job){if(String(j.date)!==d||j.dir==='pay')continue;
+const arrive=j.kind==='vyapari'?j.dir==='out':j.dir==='in';
+const u=(j.unit||'').trim()||'-',m=arrive?came:went;m[u]=(m[u]||0)+(+j.qty||0)}
+$('jToday').innerHTML=`${t('cameToday')}: <b class="num">${esc(qtyText(came))}</b><br>${t('wentToday')}: <b class="num">${esc(qtyText(went))}</b>`}
 function renderJob(){
+jTodayBox();
 const names=[...new Set(job.map(jname).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 $('jparties').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
 $('junits').innerHTML=[...new Set(job.map(j=>(j.unit||'').trim()).filter(Boolean))].map(u=>`<option value="${esc(u)}">`).join('');
-$('jList').innerHTML=names.length?names.map(n=>{const c=jCalc(n),p=pendText(c);
-return `<div class="row ${c.left>0?'out':'in'}" data-j="${esc(n)}" tabindex="0"><div class="d"><b>${esc(n.slice(0,1))}</b></div><div><div class="t">${esc(n)}</div><div class="s num">${p?t('jPend')+': '+esc(p):t('settled')}</div></div><div class="amt num ${c.left>0?'out':''}">${c.left>0?t('jLeft')+' '+inr(c.left):''}</div></div>`}).join(''):`<div class="empty">${t('noJ')}</div>`;
+$('jList').innerHTML=names.length?names.map(n=>{const c=jCalc(n),p=pendText(c),k=jWho(n);
+return `<div class="row ${c.left>0?'out':'in'}" data-j="${esc(n)}" tabindex="0"><div class="d"><b>${esc(n.slice(0,1))}</b></div><div><div class="t">${esc(n)} <span class="chip">${k==='vyapari'?t('vya'):t('kar')}</span></div><div class="s num">${p?esc(k==='vyapari'?t('jHold'):t('jPend'))+': '+esc(p):t('settled')}</div></div><div class="amt num ${c.left>0?'out':''}">${c.left>0?esc(k==='vyapari'?t('jGet'):t('jLeft'))+' '+inr(c.left):''}</div></div>`}).join(''):`<div class="empty">${t('noJ')}</div>`;
 }
-let jDir='out';
-function jKind(){for(const b of $('jSeg').children)b.setAttribute('aria-pressed',b.dataset.d===jDir);
-$('jQtyRow').hidden=jDir==='pay';$('jRateRow').hidden=jDir==='out';
-$('jfAmtL').textContent=t('jAmt');$('jfRate').parentElement.hidden=jDir==='pay';
-$('jfAmt').readOnly=jDir!=='pay';$('jfAmt').parentElement.hidden=jDir==='out';jAmtCalc()}
+let jDir='out',jW='karigar';
+function jSetWho(k){jW=k==='vyapari'?'vyapari':'karigar';
+for(const b of $('jWhoSeg').children)b.setAttribute('aria-pressed',b.dataset.w===jW);jKind()}
+function jKind(){for(const b of $('jSeg').children){b.setAttribute('aria-pressed',b.dataset.d===jDir);b.textContent=t(JL[jW][b.dataset.d])}
+$('jQtyRow').hidden=jDir==='pay';
+const noRate=jDir==='pay'||(jW==='karigar'&&jDir==='out');
+$('jfRate').parentElement.hidden=noRate;
+$('jfAmt').parentElement.hidden=jDir==='out';
+$('jRateRow').hidden=noRate&&jDir==='out';
+$('jfRateL').textContent=jW==='vyapari'?t('jRateV'):t('jRate');
+$('jfAmtL').textContent=t('jAmt');$('jfAmt').readOnly=jDir!=='pay';jAmtCalc()}
 function jAmtCalc(){if(jDir==='in')$('jfAmt').value=((parseFloat($('jfQty').value)||0)*(parseFloat($('jfRate').value)||0))||''}
 function openJ(n){$('jfParty').value=n||'';$('jfParty').readOnly=!!n;$('jTitle').textContent=n||t('jAddBtn');
 jDir='out';$('jfDate').value=today();$('jfItem').value='';$('jfQty').value='';$('jfUnit').value='';$('jfRate').value='';$('jfAmt').value='';$('jErr').textContent='';
-jKind();$('jSheet').hidden=false;renderJSheet();if(!n)setTimeout(()=>$('jfParty').focus(),50)}
+jSetWho(n?jWho(n):'karigar');
+$('jSheet').hidden=false;renderJSheet();if(!n)setTimeout(()=>$('jfParty').focus(),50)}
 function renderJSheet(){const n=$('jfParty').value.trim();
-const has=!!n&&job.some(j=>jname(j)===n);$('jSum').hidden=!has;
-if(has){const c=jCalc(n),p=pendText(c);
-$('jSum').innerHTML=`${t('jPend')}: <b class="num">${p?esc(p):'0'}</b><br>${t('jEarn')}: <b class="num">${inr(c.earn)}</b> · ${t('jPaid')}: <b class="num">${inr(c.paid)}</b><br>${t('jLeft')}: <b class="num">${inr(c.left)}</b>`}
+const has=!!n&&job.some(j=>jname(j)===n);$('jSum').hidden=!has;$('gJwho').hidden=has;
+if(has){if(jWho(n)!==jW)jSetWho(jWho(n));
+const c=jCalc(n),p=pendText(c);
+if(!$('jfRate').value){const r=jLastRate(n);if(r)$('jfRate').value=r;jAmtCalc()}
+$('jSum').innerHTML=`${jW==='vyapari'?t('jHold'):t('jPend')}: <b class="num">${p?esc(p):'0'}</b><br>${t('jEarn')}: <b class="num">${inr(c.earn)}</b> · ${jW==='vyapari'?t('vPay'):t('jPaid')}: <b class="num">${inr(c.paid)}</b><br>${jW==='vyapari'?t('jGet'):t('jLeft')}: <b class="num">${inr(c.left)}</b>`}
 const ls=job.filter(j=>jname(j)===n).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.at-a.at);
-$('jLog').innerHTML=ls.length?ls.map(j=>{const what=j.dir==='pay'?`${t('jPay')} ${inr(j.amount)}`:`${t(j.dir==='out'?'jOut':'jIn')} ${j.qty} ${esc(j.unit||'')}${j.dir==='in'&&j.amount?' = '+inr(j.amount):''}`;
+$('jLog').innerHTML=ls.length?ls.map(j=>{const what=j.dir==='pay'?`${t(JL[jW].pay)} ${inr(j.amount)}`:`${t(JL[jW][j.dir])} ${j.qty} ${esc(j.unit||'')}${j.dir==='in'&&j.amount?' = '+inr(j.amount):''}`;
 return `<div class="lrow"><span>${esc(String(j.date).split('-').reverse().join('-'))} · ${what}${j.item?' · '+esc(j.item):''}</span><button type="button" data-d="${esc(j.id)}">${t('del')}</button></div>`}).join(''):`<div class="empty">${t('noJL')}</div>`;
 }
 $('jAdd').addEventListener('click',()=>openJ(null));
 $('jList').addEventListener('click',ev=>{const r=ev.target.closest('.row[data-j]');if(r)openJ(r.dataset.j)});
 $('jList').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.click()});
+$('jWhoSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)jSetWho(b.dataset.w)});
 $('jSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){jDir=b.dataset.d;jKind()}});
 $('jfQty').addEventListener('input',jAmtCalc);$('jfRate').addEventListener('input',jAmtCalc);
 $('jfParty').addEventListener('change',renderJSheet);
@@ -516,7 +540,7 @@ const qty=parseFloat($('jfQty').value)||0,amt=parseFloat($('jfAmt').value)||0;
 if(jDir!=='pay'&&!(qty>0)){$('jErr').textContent=t('errJQty');return}
 if(jDir==='pay'&&!(amt>0)){$('jErr').textContent=t('errJAmt');return}
 if(busy)return;$('jErr').textContent='';busy=true;
-try{const d=await call('saveJob',{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dir:jDir,party:party,
+try{const d=await call('saveJob',{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dir:jDir,party:party,kind:jW,
 item:$('jfItem').value.trim(),qty:qty,unit:$('jfUnit').value.trim(),rate:parseFloat($('jfRate').value)||0,amount:amt,
 date:$('jfDate').value||today(),note:'',mode:'cash'});
 busy=false;$('jfQty').value='';$('jfAmt').value='';$('jfParty').readOnly=true;take(d);toast(t('saved'))}
@@ -717,3 +741,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 </body>
 </html>
 
+
+
+<hr class="hr">
