@@ -1,5 +1,5 @@
-// Caches only the app shell (this page, icons). Khata data always comes live from Google.
-const CACHE = 'khata-shell-v1';
+// Caches only the app shell (this page, icons). Khata data always comes live from Google (cross-origin requests are not touched).
+const CACHE = 'khata-shell-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

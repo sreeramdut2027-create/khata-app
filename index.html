@@ -1,39 +1,445 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
+<base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--paper:#fffdfa;--ink:#1d1416;--mute:#6d5f60;--rule:#eadcd7;--red:#9b1c22;--in:#11733b;--out:#b3261e;--gold:#f2b632}
+@media (prefers-color-scheme:dark){:root{--bg:#151112;--paper:#1d1819;--ink:#f3ecea;--mute:#b3a5a4;--rule:#3a2f30;--in:#4fc27f;--out:#f07167}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cover{background:var(--red);color:#fff;padding:18px max(4vw,16px) 22px;border-bottom:6px solid var(--gold)}
+.in{max-width:980px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cover h1{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+.ctl{display:flex;gap:6px}
+.mon,.lang{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px;cursor:pointer}
+.mon option{color:#111}
+.status{font-size:13px;opacity:.85;margin-top:4px}
+.big{margin:16px 0 4px;font-size:15px;opacity:.9}
+.profit{font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.tile{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:20px;font-weight:700}.tile span{font-size:13px;opacity:.85}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main{max-width:980px;margin:0 auto;padding:14px max(4vw,16px) 110px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tab{flex:none;border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar input,.bar select{flex:1 1 150px;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px}
+.ledger{background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--rule);border-left:4px solid transparent;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row.in{border-left-color:var(--in)}.row.out{border-left-color:var(--out)}
+.d{text-align:center;line-height:1.1;color:var(--mute);font-size:13px}.d b{display:block;font-size:20px;color:var(--ink)}
+.t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amt{font-weight:700;font-size:17px;text-align:right}.amt.in{color:var(--in)}.amt.out{color:var(--out)}
+.chip{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-left:4px;background:var(--rule);color:var(--ink)}
+.chip.pend{background:var(--gold);color:#3b2a00}.chip.bounce{background:var(--out);color:#fff}
+.empty{padding:28px 16px;text-align:center;color:var(--mute)}
+.sum{display:flex;justify-content:space-between;padding:10px 4px;color:var(--mute);font-size:14px;flex-wrap:wrap;gap:6px}
+.note{font-size:13px;color:var(--mute);margin:14px 4px}
+.ghost{border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.fab{position:fixed;right:max(4vw,16px);bottom:18px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 22px;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;min-height:52px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet[hidden]{display:none}
+.form{background:var(--paper);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.form h2{margin:0 0 12px;font-size:22px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.seg button{border:1px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--rule);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.pri{flex:1;background:var(--red);color:#fff;border:0;border-radius:12px;min-height:48px;font-weight:700;cursor:pointer}
+.pri:disabled{opacity:.6}
+.del{background:none;border:1px solid var(--out);color:var(--out);border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer}
+.err{color:var(--out);font-size:14px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-size:14px;z-index:9}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.addw{flex:1 1 100%;font-size:17px}.hr{border:0;border-top:1px solid var(--rule);margin:16px 0}
+.box{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}.box b{font-size:18px}
+.qk{display:flex;gap:8px;margin:6px 0}.qk button{flex:1}.lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.lrow button{border:1px solid var(--out);color:var(--out);background:none;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer}
+.login{align-items:center;background:var(--red);z-index:8}.login .form{border-radius:18px;margin:16px}.aseg{grid-template-columns:1fr 1fr}
+</style>
 <meta name="theme-color" content="#9b1c22">
-<title>Business Khata</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-  html,body{margin:0;height:100%;background:#9b1c22;overflow:hidden}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
-  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    background:#9b1c22;color:#fff;font:600 18px/1.4 system-ui,"Noto Sans Devanagari",sans-serif;text-align:center;padding:24px;transition:opacity .3s}
-  #splash img{width:96px;height:96px;border-radius:22px}
-  #splash a{color:#f2b632;font-size:15px;min-height:44px;display:none;align-items:center}
-  @media (prefers-reduced-motion:reduce){#splash{transition:none}}
-</style>
 </head>
 <body>
-<iframe id="app" title="Business Khata" allow="clipboard-write"></iframe>
-<div id="splash">
-  <img src="icon-192.png" alt="">
-  <div>बिज़नेस खाता खुल रहा है…</div>
-  <a id="open" target="_blank" rel="noopener">नहीं खुला? यहाँ दबाकर ब्राउज़र में खोलें</a>
+<header class="cover"><div class="in">
+  <div class="top"><h1 data-k="title"></h1><div class="ctl"><select class="mon" id="mon"></select><button class="lang" id="lang">English</button><button class="lang" id="logout" data-k="logout"></button></div></div>
+  <div class="status" id="status"></div>
+  <div class="big" id="plabel"></div>
+  <div class="profit num" id="profit">₹0</div>
+  <div class="tiles">
+    <div class="tile"><span data-k="tIn"></span><b class="num" id="tIn">₹0</b></div>
+    <div class="tile"><span data-k="tOut"></span><b class="num" id="tOut">₹0</b></div>
+    <div class="tile"><span data-k="tSal"></span><b class="num" id="tSal">₹0</b></div>
+    <div class="tile"><span data-k="tChq"></span><b class="num" id="tChq">0</b></div>
+  </div>
+</div></header>
+
+<main>
+  <div class="tabs">
+    <button class="tab" data-v="all" aria-selected="true" data-k="tabAll"></button>
+    <button class="tab" data-v="workers" aria-selected="false" data-k="tabW"></button>
+    <button class="tab" data-v="cheques" aria-selected="false" data-k="tabC"></button>
+  </div>
+  <section id="vAll">
+    <div class="bar">
+      <input id="q" type="search" data-p="search">
+      <select id="ft"></select>
+    </div>
+    <div class="ledger" id="list"></div>
+    <div class="sum" id="listSum"></div>
+    <a class="ghost" id="sheetLink" target="_blank" data-k="openSheet"></a>
+  </section>
+  <section id="vWorkers" hidden>
+    <div class="bar"><button class="pri addw" id="wAdd" data-k="wAddBtn"></button></div>
+    <div class="ledger" id="wList"></div>
+    <p class="note" data-k="wNote"></p>
+  </section>
+  <section id="vCheques" hidden>
+    <div class="ledger" id="cList"></div>
+    <p class="note" data-k="cNote"></p>
+  </section>
+</main>
+
+<button class="fab" id="fab" data-k="add"></button>
+
+<div class="sheet" id="sheet" hidden>
+  <form class="form f" id="form" autocomplete="off">
+    <h2 id="fTitle"></h2>
+    <div class="seg" id="seg"><button type="button" data-t="income"></button><button type="button" data-t="expense"></button><button type="button" data-t="salary"></button><button type="button" data-t="cheque"></button></div>
+    <div class="two">
+      <div><label for="fAmt" data-k="amount"></label><input id="fAmt" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label for="fDate" data-k="date"></label><input id="fDate" type="date"></div>
+    </div>
+    <div id="gWorker"><label for="fWorker" data-k="worker"></label><select id="fWorker"></select>
+      <label for="fFor" data-k="forMonth"></label><input id="fFor" type="month"></div>
+    <div id="gCat"><label for="fCat" data-k="cat"></label><input id="fCat" list="cats"><datalist id="cats"></datalist></div>
+    <div id="gParty"><label for="fParty" data-k="party"></label><input id="fParty" list="parties"><datalist id="parties"></datalist></div>
+    <div id="gChq">
+      <div class="two">
+        <div><label for="fDir" data-k="chq"></label><select id="fDir"></select></div>
+        <div><label for="fChqNo" data-k="chqNo"></label><input id="fChqNo" inputmode="numeric"></div>
+      </div>
+      <div class="two">
+        <div><label for="fBank" data-k="bank"></label><input id="fBank"></div>
+        <div><label for="fChqSt" data-k="chqSt"></label><select id="fChqSt"></select></div>
+      </div>
+    </div>
+    <div id="gMode"><label for="fMode" data-k="mode"></label><select id="fMode"></select></div>
+    <label for="fNote" data-k="note"></label><textarea id="fNote" rows="2"></textarea>
+    <div class="err" id="fErr"></div>
+    <div class="acts"><button class="pri" type="submit" id="fSave" data-k="save"></button><button class="del" type="button" id="fDel" hidden></button><button class="ghost" type="button" id="fCancel" data-k="cancel"></button></div>
+  </form>
 </div>
+<div class="sheet" id="wSheet" hidden>
+  <div class="form f" id="wForm">
+    <h2 id="wTitle"></h2>
+    <label for="wfName" data-k="wName"></label><input id="wfName">
+    <label for="wfKind" data-k="wKind"></label><select id="wfKind"></select>
+    <div class="two"><div><label for="wfRate" id="wfRateL"></label><input id="wfRate" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div id="gUnit"><label for="wfUnit" data-k="wUnit"></label><input id="wfUnit"></div></div>
+    <div class="err" id="wErr"></div>
+    <div class="acts"><button class="pri" type="button" id="wfSave" data-k="save"></button><button class="del" type="button" id="wfDel" hidden></button><button class="ghost" type="button" id="wfCancel" data-k="close"></button></div>
+    <div id="wWork" hidden>
+      <hr class="hr">
+      <h3 style="margin:0 0 6px" id="wMonthT"></h3>
+      <div class="box" id="wSum"></div>
+      <button class="pri" type="button" id="wPay" style="width:100%"></button>
+      <hr class="hr">
+      <h3 style="margin:0 0 6px" data-k="workAdd"></h3>
+      <div class="two"><div><label for="wlDate" data-k="date"></label><input id="wlDate" type="date"></div><div><label for="wlQty" id="wlQtyL"></label><input id="wlQty" type="number" inputmode="decimal" min="0" step="any"></div></div>
+      <div class="qk" id="wQk"><button type="button" class="ghost" data-q="1" data-k="fullDay"></button><button type="button" class="ghost" data-q="0.5" data-k="halfDay"></button></div>
+      <button class="pri" type="button" id="wlAdd" data-k="wAdd" style="width:100%"></button>
+      <div id="wLog" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+<div class="sheet login" id="auth" hidden>
+  <form class="form f" id="authForm" autocomplete="off">
+    <h2 id="aTitle"></h2>
+    <div class="seg aseg" id="aSeg"><button type="button" data-a="login" data-k="aLogin"></button><button type="button" data-a="register" data-k="aReg"></button></div>
+    <div id="gName"><label for="aName" data-k="aName"></label><input id="aName"></div>
+    <label for="aPhone" data-k="aPhone"></label><input id="aPhone" type="tel" inputmode="numeric" maxlength="14">
+    <label for="aPin" data-k="aPin"></label><input id="aPin" type="password" inputmode="numeric" maxlength="6">
+    <div id="gOtp" hidden><label for="aOtp" data-k="aOtp"></label><input id="aOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+    <div class="err" id="aErr"></div>
+    <div class="acts"><button class="pri" type="submit" id="aGo"></button><button class="ghost" type="button" id="aLang"></button></div>
+    <p class="note" data-k="aNote"></p>
+  </form>
+</div>
+
 <script>
-  // The khata itself runs on Google Apps Script; this page only installs it as an app.
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbwrds3N3SK6O8wLUSxMXe2dHPVHOkuKcmK4D96a0cKzxps-u7XNqg7CCE8YaqwqRULqmA/exec';
-  const frame = document.getElementById('app'), splash = document.getElementById('splash'), open = document.getElementById('open');
-  open.href = APP_URL;
-  frame.addEventListener('load', () => { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 300); });
-  setTimeout(() => { open.style.display = 'flex'; }, 8000);
-  frame.src = APP_URL;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+{
+const T={
+ hi:{title:'बिज़नेस खाता',tIn:'जमा (आमदनी)',tOut:'खर्च',tSal:'सैलरी दी',tChq:'पेंडिंग चेक',pMonth:'इस महीने का मुनाफ़ा',pAll:'अब तक का कुल मुनाफ़ा',allTime:'पूरा समय',
+  tabAll:'सब लेन-देन',tabW:'कर्मचारी',tabC:'चेक',search:'खोजें: नाम, काम, नोट…',all:'सभी',openSheet:'Google Sheet में पूरा खाता खोलें',
+  wName:'कर्मचारी का नाम',wSal:'महीने की सैलरी ₹',wAdd:'+ जोड़ें',wEdit:'बदलें',wDel:'हटाएँ',wNote:'कर्मचारी पर टैप करके नाम/सैलरी बदलें। सैलरी देने के लिए "+ नई एंट्री" में "सैलरी" चुनें।',
+  cNote:'चेक पर टैप करके हाल बदलें: पेंडिंग → क्लियर या बाउंस। क्लियर होने पर ही रकम मुनाफ़े में जुड़ती है।',add:'+ नई एंट्री',newE:'नई एंट्री',editE:'एंट्री बदलें',
+  amount:'रकम (₹)',date:'तारीख',worker:'कर्मचारी',cat:'किस चीज़ का',party:'पार्टी (किससे / किसको)',chq:'चेक',chqNo:'चेक नंबर',bank:'बैंक',chqSt:'हाल',mode:'कैसे दिया/लिया',note:'नोट',
+  save:'सेव करें',cancel:'रद्द',del:'हटाएँ',sure:'पक्का हटाएँ?',saved:'सेव हो गया',deleted:'हटा दिया',errAmt:'रकम डालें।',errW:'पहले "कर्मचारी" टैब में नाम जोड़ें।',errSave:'सेव नहीं हुआ: ',
+  noW:'कोई कर्मचारी नहीं जोड़ा गया।',noC:'कोई चेक दर्ज नहीं।',empty:'अभी खाता खाली है। "+ नई एंट्री" दबाकर पहली एंट्री डालें।',noMatch:'इस खोज में कोई एंट्री नहीं।',
+  entries:'एंट्री',jama:'जमा',kharch:'खर्च',paid:'दी',salary:'सैलरी',left:'बाकी',full:'पूरी दी',wrote:'ने लिखा',no:'नं.',
+  loading:'खाता खुल रहा है…',synced:'दोनों पार्टनर का एक ही खाता · अपने आप अपडेट होता है',loadErr:'खाता नहीं खुला: ',
+  type:{income:'आमदनी',expense:'खर्च',salary:'सैलरी',cheque:'चेक'},dir:{in:'मिला (हमें)',out:'दिया (हमने)'},dirS:{in:'मिला',out:'दिया'},
+  st:{pending:'पेंडिंग',cleared:'क्लियर',bounced:'बाउंस'},md:{cash:'नकद',upi:'UPI',bank:'बैंक ट्रांसफ़र',card:'कार्ड',cheque:'चेक'},
+  months:['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'],other:'English',logout:'लॉग आउट',aLogin:'लॉग इन',aReg:'नया अकाउंट',aName:'आपका नाम',aPhone:'मोबाइल नंबर',aPin:'PIN (4 से 6 अंक)',aNote:'हर पार्टनर अपने नाम और मोबाइल नंबर से अपना अलग अकाउंट बनाए। हर एंट्री पर उसका नाम दिखेगा।',aT1:'खाते में लॉग इन करें',aT2:'नया पार्टनर अकाउंट बनाएँ',hello:'नमस्ते',aOtp:'मालिक से मिला 6 अंक का कोड',aSend:'अकाउंट के लिए कोड मँगवाएँ',aVerify:'कोड जाँचें और अकाउंट बनाएँ',sentTo:'कोड मालिक के ईमेल पर भेज दिया गया है। उनसे कोड लेकर नीचे डालें।',
+  errs:{NAME:'नाम डालें।',PHONE:'10 अंक का मोबाइल नंबर डालें।',PIN:'PIN 4 से 6 अंक का होना चाहिए।',EXISTS:'यह नंबर पहले से है, लॉग इन करें।',WRONG:'मोबाइल नंबर या PIN गलत है।',EMAIL:'सही ईमेल डालें।',NOTALLOWED:'यह ईमेल इस खाते में जोड़ा नहीं गया है। मालिक से कहें।',OTP:'कोड गलत है।',EXPIRED:'कोड की समय-सीमा खत्म हो गई, दोबारा भेजें।',TRIES:'बहुत बार गलत कोड डाला, दोबारा भेजें।',LOCKED:'बहुत बार गलत PIN डाला। 15 मिनट बाद फिर कोशिश करें।'}},
+ en:{title:'Business Khata',tIn:'Income',tOut:'Expenses',tSal:'Salary paid',tChq:'Pending cheques',pMonth:'Profit this month',pAll:'Total profit so far',allTime:'All time',
+  tabAll:'All entries',tabW:'Workers',tabC:'Cheques',search:'Search: name, item, note…',all:'All',openSheet:'Open full khata in Google Sheet',
+  wName:'Worker name',wSal:'Monthly salary ₹',wAdd:'+ Add',wEdit:'Update',wDel:'Delete',wNote:'Tap a worker to change name/salary. To pay salary, use "+ New entry" → "Salary".',
+  cNote:'Tap a cheque to change its status: pending → cleared or bounced. Only cleared cheques count in profit.',add:'+ New entry',newE:'New entry',editE:'Edit entry',
+  amount:'Amount (₹)',date:'Date',worker:'Worker',cat:'For what',party:'Party (from / to)',chq:'Cheque',chqNo:'Cheque no.',bank:'Bank',chqSt:'Status',mode:'Paid by',note:'Note',
+  save:'Save',cancel:'Cancel',del:'Delete',sure:'Sure? Delete',saved:'Saved',deleted:'Deleted',errAmt:'Enter an amount.',errW:'Add a worker in the "Workers" tab first.',errSave:'Not saved: ',
+  noW:'No workers added yet.',noC:'No cheques recorded.',empty:'The khata is empty. Tap "+ New entry" to add the first one.',noMatch:'No entries match.',
+  entries:'entries',jama:'In',kharch:'Out',paid:'paid',salary:'Salary',left:'Due',full:'Fully paid',wrote:'added',no:'No.',
+  loading:'Opening khata…',synced:'One khata for both partners · updates automatically',loadErr:'Could not open khata: ',
+  type:{income:'Income',expense:'Expense',salary:'Salary',cheque:'Cheque'},dir:{in:'Received',out:'Given'},dirS:{in:'received',out:'given'},
+  st:{pending:'Pending',cleared:'Cleared',bounced:'Bounced'},md:{cash:'Cash',upi:'UPI',bank:'Bank transfer',card:'Card',cheque:'Cheque'},
+  months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],other:'हिंदी',logout:'Log out',aLogin:'Log in',aReg:'New account',aName:'Your name',aPhone:'Mobile number',aPin:'PIN (4 to 6 digits)',aNote:'Each partner creates their own account with name and mobile number. Every entry shows who added it.',aT1:'Log in to the khata',aT2:'Create a partner account',hello:'Hello',aOtp:'6-digit code from the owner',aSend:'Request account code',aVerify:'Check code and create account',sentTo:'The code was emailed to the owner. Get it from them and enter it below.',
+  errs:{NAME:'Enter your name.',PHONE:'Enter a 10-digit mobile number.',PIN:'PIN must be 4 to 6 digits.',EXISTS:'This number already has an account. Log in.',WRONG:'Wrong mobile number or PIN.',EMAIL:'Enter a valid email.',NOTALLOWED:'This email is not added to this khata. Ask the owner.',OTP:'Wrong code.',EXPIRED:'The code has expired, send it again.',TRIES:'Too many wrong codes, send again.',LOCKED:'Too many wrong PINs. Try again in 15 minutes.'}}
+};
+// textile categories, stored bilingual so both partners read them in any language
+const CATS={expense:['धागा खरीद / Yarn purchase','कपड़ा खरीद / Fabric purchase','रंगाई-छपाई / Dyeing & printing','सिलाई जॉब वर्क / Stitching job work','कढ़ाई / Embroidery','पैकिंग सामान / Packing material','भाड़ा-ट्रांसपोर्ट / Transport','दुकान-गोदाम किराया / Rent','बिजली / Electricity','मशीन रिपेयर / Machine repair','दलाली-कमीशन / Commission','GST-टैक्स / GST & tax','चाय-नाश्ता / Tea & snacks','अन्य / Other'],
+ income:['कपड़ा बिक्री / Fabric sale','रेडीमेड बिक्री / Garment sale','जॉब वर्क आमदनी / Job work income','एडवांस मिला / Advance received','पुराना बाकी मिला / Old dues received','अन्य / Other']};
+
+Object.assign(T.hi,{wAddBtn:'+ नया कर्मचारी जोड़ें',wAdd:'+ जोड़ें',wKind:'सैलरी कैसे तय होती है',kDaily:'रोज़ के हिसाब से (दिन × रेट)',kPiece:'काम के हिसाब से (नग/मीटर × रेट)',kMonthly:'फिक्स महीने की सैलरी',
+ rateD:'एक दिन का रेट ₹',rateP:'एक नग / यूनिट का रेट ₹',rateM:'महीने की सैलरी ₹',wUnit:'यूनिट का नाम (जैसे नग, मीटर)',wTitleNew:'नया कर्मचारी',wTitleEdit:'कर्मचारी',close:'बंद करें',
+ workAdd:'हाज़िरी / काम जोड़ें',fullDay:'पूरा दिन (1)',halfDay:'आधा दिन (0.5)',qtyD:'कितने दिन',qtyP:'कितना काम',worked:'काम',days:'दिन',earned:'कमाई',payNow:'बाकी सैलरी दें',forMonth:'किस महीने की सैलरी',excess:'ज़्यादा दी',
+ errName:'नाम डालें।',errRate:'रेट डालें।',errQty:'दिन / काम की मात्रा डालें।',noLog:'इस महीने कोई हाज़िरी या काम दर्ज नहीं।',delW:'कर्मचारी हटाएँ',delWsure:'पक्का? हाज़िरी का रिकॉर्ड भी हट जाएगा',monthOf:'महीना',fixed:'फिक्स',
+ wNote:'कर्मचारी पर टैप करके उसकी हाज़िरी/काम लिखें, रेट बदलें या उसे हटाएँ। ऊपर महीने की सूची से पिछले महीने का हिसाब देखें।'});
+Object.assign(T.en,{wAddBtn:'+ Add worker',wAdd:'+ Add',wKind:'How is pay decided',kDaily:'Per day (days × rate)',kPiece:'Per piece / metre (work × rate)',kMonthly:'Fixed monthly salary',
+ rateD:'Rate per day ₹',rateP:'Rate per piece / unit ₹',rateM:'Monthly salary ₹',wUnit:'Unit name (e.g. pcs, metres)',wTitleNew:'New worker',wTitleEdit:'Worker',close:'Close',
+ workAdd:'Add attendance / work',fullDay:'Full day (1)',halfDay:'Half day (0.5)',qtyD:'How many days',qtyP:'How much work',worked:'Work',days:'days',earned:'Earned',payNow:'Pay balance salary',forMonth:'Salary for month',excess:'Overpaid',
+ errName:'Enter a name.',errRate:'Enter the rate.',errQty:'Enter days / quantity.',noLog:'No attendance or work this month.',delW:'Delete worker',delWsure:'Sure? Attendance records will be deleted too',monthOf:'Month',fixed:'Fixed',
+ wNote:'Tap a worker to add attendance/work, change the rate or delete. Use the month list at the top to see last month.'});
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let L='hi';try{L=localStorage.getItem('khata-lang')||'hi'}catch(_){}
+let token='',meName='',users={},aMode='login',otpFor='',loaded=false,entries=[],workers=[],work=[],me='',view='all',editId=null,curType='income',month=today().slice(0,7),busy=false;
+const t=k=>T[L][k];
+
+const sign=e=>e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
+const isIn=e=>e.type==='income'||(e.type==='cheque'&&e.dir==='in');
+const who=id=>id?(users[id]||''):'';
+
+function applyLang(){
+  document.documentElement.lang=L;
+  for(const el of document.querySelectorAll('[data-k]'))el.textContent=t(el.dataset.k);
+  for(const el of document.querySelectorAll('[data-p]'))el.placeholder=t(el.dataset.p);
+  for(const b of $('seg').children)b.textContent=t('type')[b.dataset.t];
+  $('lang').textContent=t('other');
+  $('ft').innerHTML=`<option value="">${t('all')}</option>`+Object.keys(t('type')).map(k=>`<option value="${k}">${t('type')[k]}</option>`).join('');
+  $('fDir').innerHTML=['in','out'].map(k=>`<option value="${k}">${t('dir')[k]}</option>`).join('');
+  $('fChqSt').innerHTML=['pending','cleared','bounced'].map(k=>`<option value="${k}">${t('st')[k]}</option>`).join('');
+  $('fMode').innerHTML=['cash','upi','bank','card'].map(k=>`<option value="${k}">${t('md')[k]}</option>`).join('');
+  $('wfKind').innerHTML=['daily','piece','monthly'].map(k=>`<option value="${k}">${t({daily:'kDaily',piece:'kPiece',monthly:'kMonthly'}[k])}</option>`).join('');
+  $('wfDel').textContent=t('delW');
+  $('fDel').textContent=t('del');
+  $('aLang').textContent=t('other');setAuth(aMode);
+  render();
+}
+
+function months(){
+  const set=new Set([today().slice(0,7)].concat(entries.map(e=>String(e.date).slice(0,7)),work.map(e=>String(e.date).slice(0,7))));
+  const arr=[...set].filter(Boolean).sort().reverse();
+  $('mon').innerHTML=`<option value="all">${t('allTime')}</option>`+arr.map(m=>`<option value="${m}">${t('months')[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');
+  $('mon').value=(arr.includes(month)||month==='all')?month:arr[0];month=$('mon').value;
+}
+const inMonth=e=>month==='all'||String(e.date).startsWith(month);
+
+function render(){
+  months();
+  const me_=entries.filter(inMonth);let tin=0,tout=0,tsal=0;
+  for(const e of me_){const s=sign(e),a=+e.amount||0;if(s>0)tin+=a;else if(s<0){if(e.type==='salary')tsal+=a;else tout+=a}}
+  const p=tin-tout-tsal;
+  $('profit').textContent=(p<0?'−':'')+inr(Math.abs(p));
+  $('plabel').textContent=month==='all'?t('pAll'):t('pMonth');
+  $('tIn').textContent=inr(tin);$('tOut').textContent=inr(tout);$('tSal').textContent=inr(tsal);
+  $('tChq').textContent=entries.filter(e=>e.type==='cheque'&&e.status==='pending').length;
+  const q=$('q').value.trim().toLowerCase(),ft=$('ft').value;
+  const rows=me_.filter(e=>(!ft||e.type===ft)&&(!q||[e.cat,e.party,e.note,e.worker,e.chqNo,e.bank,T.hi.type[e.type],T.en.type[e.type]].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.at-a.at);
+  $('list').innerHTML=rows.length?rows.map(rowHtml).join(''):`<div class="empty">${entries.length?t('noMatch'):t('empty')}</div>`;
+  const sIn=rows.filter(e=>sign(e)>0).reduce((s,e)=>s+(+e.amount||0),0),sOut=rows.filter(e=>sign(e)<0).reduce((s,e)=>s+(+e.amount||0),0);
+  $('listSum').innerHTML=`<span>${rows.length} ${t('entries')}</span><span class="num">${t('jama')} ${inr(sIn)} · ${t('kharch')} ${inr(sOut)}</span>`;
+  renderWorkers();renderCheques();
+}
+function rowHtml(e){
+  const parts=String(e.date).split('-'),m=+parts[1]||1,d=+parts[2]||1;
+  const title=e.type==='salary'?`${t('salary')}: ${e.worker||''}`:e.type==='cheque'?`${t('chq')} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:(e.cat||t('type')[e.type]);
+  const sub=[e.type!=='cheque'&&e.party,e.type==='cheque'&&e.chqNo&&(t('no')+' '+e.chqNo),e.type==='cheque'&&e.bank,e.type!=='cheque'&&e.mode&&(t('md')[e.mode]||e.mode),e.note].filter(Boolean).join(' · ');
+  const w=who(e.by);
+  const chip=e.type==='cheque'?`<span class="chip ${e.status==='pending'?'pend':e.status==='bounced'?'bounce':''}">${t('st')[e.status]||''}</span>`:`<span class="chip">${t('type')[e.type]}</span>`;
+  const cls=isIn(e)?'in':'out';
+  return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
+}
+const wm=()=>month==='all'?today().slice(0,7):month;
+function wCalc(w,m){m=m||wm();
+  const qty=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)).reduce((a,x)=>a+(+x.qty||0),0);
+  const earned=w.kind==='monthly'?(+w.rate||0):qty*(+w.rate||0);
+  const paid=entries.filter(e=>e.type==='salary'&&e.worker===w.name&&String(e.forMonth||e.date).startsWith(m)).reduce((a,e)=>a+(+e.amount||0),0);
+  return{qty:qty,earned:earned,paid:paid,left:earned-paid}}
+const kindLine=w=>w.kind==='monthly'?`${t('fixed')} ${inr(w.rate)}`:w.kind==='piece'?`${inr(w.rate)} / ${w.unit||'unit'}`:`${inr(w.rate)} / ${t('days').replace(/s$/,'')}`;
+function renderWorkers(){
+  const cur=$('fWorker').value;
+  $('fWorker').innerHTML=workers.length?workers.map(w=>`<option>${esc(w.name)}</option>`).join(''):`<option value="">${t('errW')}</option>`;
+  if(cur)$('fWorker').value=cur;
+  $('wList').innerHTML=workers.length?workers.map(w=>{
+    const c=wCalc(w);
+    const work_=w.kind==='monthly'?'':` · ${c.qty} ${w.kind==='piece'?(w.unit||''):t('days')}`;
+    const right=c.earned===0&&c.paid===0?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
+    return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d"><b>${esc(String(w.name).slice(0,1))}</b></div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(kindLine(w))}${esc(work_)} · ${t('earned')} ${inr(c.earned)} · ${t('paid')} ${inr(c.paid)}</div></div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
+}
+function renderCheques(){
+  const o={pending:0,bounced:1,cleared:2};
+  const c=entries.filter(e=>e.type==='cheque').sort((a,b)=>(o[a.status]-o[b.status])||String(b.date).localeCompare(String(a.date)));
+  $('cList').innerHTML=c.length?c.map(rowHtml).join(''):`<div class="empty">${t('noC')}</div>`;
+}
+
+// ---------- server ----------
+const API='https://script.google.com/macros/s/AKfycbwrds3N3SK6O8wLUSxMXe2dHPVHOkuKcmK4D96a0cKzxps-u7XNqg7CCE8YaqwqRULqmA/exec';
+function raw(fn,...a){if(API)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err);return j.data});
+  return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)})}
+function call(fn,arg){return raw(fn,token,arg).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})}
+function take(d){entries=d.entries||[];work=d.work||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet()}
+async function refresh(){if(busy||!token||!$('sheet').hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
+
+// ---------- form ----------
+function setType(x){curType=x;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.t===x);
+  $('gWorker').hidden=x!=='salary';if(x==='salary')suggestAmt();$('gChq').hidden=x!=='cheque';$('gCat').hidden=x==='salary'||x==='cheque';$('gMode').hidden=x==='cheque';$('gParty').hidden=x==='salary';
+  $('cats').innerHTML=[...new Set((CATS[x]||[]).concat(entries.filter(e=>e.type===x).map(e=>e.cat).filter(Boolean)))].map(v=>`<option value="${esc(v)}">`).join('');}
+function openForm(e){
+  editId=e?e.id:null;$('fTitle').textContent=e?t('editE'):t('newE');$('fDel').hidden=!e;$('fDel').textContent=t('del');$('fDel').dataset.sure='';$('fErr').textContent='';
+  setType(e?e.type:curType);
+  $('fAmt').value=e?e.amount:'';$('fDate').value=e?e.date:today();$('fCat').value=e&&e.cat||'';$('fParty').value=e&&e.party||'';
+  $('fNote').value=e&&e.note||'';$('fMode').value=e&&e.mode&&e.mode!=='cheque'?e.mode:'cash';$('fDir').value=e&&e.dir||'in';$('fChqNo').value=e&&e.chqNo||'';$('fBank').value=e&&e.bank||'';$('fChqSt').value=e&&e.status||'pending';
+  if(e&&e.worker)$('fWorker').value=e.worker;
+  $('fFor').value=e&&e.type==='salary'?(e.forMonth||String(e.date).slice(0,7)):wm();$('fAmt').dataset.touched=e?'1':'';if(!e)suggestAmt();
+  $('parties').innerHTML=[...new Set(entries.map(x=>x.party).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  $('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
+}
+const close=()=>{$('sheet').hidden=true};
+function suggestAmt(){if(editId||curType!=='salary'||$('fAmt').dataset.touched)return;const w=workers.find(x=>x.name===$('fWorker').value);if(!w)return;const c=wCalc(w,$('fFor').value||wm());$('fAmt').value=c.left>0?Math.round(c.left*100)/100:''}
+$('fAmt').addEventListener('input',()=>{$('fAmt').dataset.touched='1'});
+$('fWorker').addEventListener('change',suggestAmt);$('fFor').addEventListener('change',suggestAmt);
+function toast(s){const d=document.createElement('div');d.className='toast';d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+$('form').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(busy)return;
+  const amt=parseFloat($('fAmt').value);
+  if(!(amt>0)){$('fErr').textContent=t('errAmt');return}
+  if(curType==='salary'&&!$('fWorker').value){$('fErr').textContent=t('errW');return}
+  const prev=entries.find(x=>x.id===editId);
+  const c=curType;
+  const e={id:editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),type:c,amount:amt,date:$('fDate').value||today(),
+    cat:(c==='income'||c==='expense')?$('fCat').value.trim():'',party:c==='salary'?'':$('fParty').value.trim(),note:$('fNote').value.trim(),
+    mode:c==='cheque'?'cheque':$('fMode').value,worker:c==='salary'?$('fWorker').value:'',dir:c==='cheque'?$('fDir').value:'',
+    chqNo:c==='cheque'?$('fChqNo').value.trim():'',bank:c==='cheque'?$('fBank').value.trim():'',status:c==='cheque'?$('fChqSt').value:'',
+    by:prev?prev.by:'',at:prev?prev.at:Date.now(),editedBy:'',forMonth:c==='salary'?($('fFor').value||$('fDate').value.slice(0,7)):''};
+  busy=true;$('fSave').disabled=true;
+  try{const d=await call('saveEntry',e);busy=false;close();take(d);toast(t('saved'))}
+  catch(err){$('fErr').textContent=t('errSave')+(err&&err.message||err)}
+  finally{busy=false;$('fSave').disabled=false}
+});
+$('fDel').addEventListener('click',async()=>{
+  if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent=t('sure');return}
+  busy=true;try{const d=await call('deleteEntry',editId);busy=false;close();take(d);toast(t('deleted'))}catch(err){$('fErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}
+});
+$('fCancel').addEventListener('click',close);
+$('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')close()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+$('seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setType(b.dataset.t)});
+$('fab').addEventListener('click',()=>openForm(null));
+const openRow=ev=>{const r=ev.target.closest('.row[data-id]');if(r){const e=entries.find(x=>x.id===r.dataset.id);if(e)openForm(e)}};
+for(const id of ['list','cList']){$(id).addEventListener('click',openRow);$(id).addEventListener('keydown',ev=>{if(ev.key==='Enter')openRow(ev)})}
+let wId=null;
+const kRateKey={daily:'rateD',piece:'rateP',monthly:'rateM'};
+function kindUi(){const k=$('wfKind').value;$('wfRateL').textContent=t(kRateKey[k]);$('gUnit').hidden=k!=='piece';
+  $('wlQtyL').textContent=t(k==='piece'?'qtyP':'qtyD');$('wQk').hidden=k!=='daily';}
+function openW(w){wId=w?w.id:null;$('wTitle').textContent=w?t('wTitleEdit'):t('wTitleNew');$('wErr').textContent='';
+  $('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';
+  $('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';
+  kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
+function renderWSheet(){const w=workers.find(x=>x.id===wId);if(!w){$('wSheet').hidden=true;return}
+  const m=wm(),c=wCalc(w,m),unit=w.kind==='piece'?(w.unit||''):t('days'),mm=t('months')[+m.slice(5)-1]+' '+m.slice(0,4);
+  $('wMonthT').textContent=t('monthOf')+': '+mm;
+  $('wSum').innerHTML=(w.kind==='monthly'?'':`${t('worked')}: <b class="num">${c.qty} ${esc(unit)}</b> × ${inr(w.rate)}<br>`)+`${t('earned')}: <b class="num">${inr(c.earned)}</b> · ${t('paid')}: <b class="num">${inr(c.paid)}</b><br>${c.left<0?t('excess'):t('left')}: <b class="num">${inr(Math.abs(c.left))}</b>`;
+  $('wPay').textContent=t('payNow')+(c.left>0?' ('+inr(c.left)+')':'');$('wPay').hidden=false;
+  const rows=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('wLog').innerHTML=rows.length?rows.map(x=>`<div class="lrow"><span>${esc(String(x.date).split('-').reverse().join('-'))} · <b class="num">${x.qty} ${esc(unit)}</b>${x.by&&users[x.by]?' · '+esc(users[x.by]):''}</span><button type="button" data-d="${esc(x.id)}">${t('del')}</button></div>`).join(''):`<div class="empty">${t('noLog')}</div>`}
+$('wAdd').addEventListener('click',()=>openW(null));
+$('wList').addEventListener('click',ev=>{const r=ev.target.closest('.row[data-w]');if(!r)return;const w=workers.find(x=>x.id===r.dataset.w);if(w)openW(w)});
+$('wList').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.click()});
+$('wfKind').addEventListener('change',kindUi);
+$('wfCancel').addEventListener('click',()=>{$('wSheet').hidden=true});
+$('wSheet').addEventListener('click',ev=>{if(ev.target.id==='wSheet')$('wSheet').hidden=true});
+$('wfSave').addEventListener('click',async()=>{
+  const name=$('wfName').value.trim(),kind=$('wfKind').value,rate=parseFloat($('wfRate').value);
+  if(!name){$('wErr').textContent=t('errName');return}if(!(rate>0)){$('wErr').textContent=t('errRate');return}if(busy)return;
+  const w={id:wId||('w'+Date.now().toString(36)),name:name,kind:kind,rate:rate,unit:kind==='piece'?$('wfUnit').value.trim():''};
+  busy=true;try{const d=await call('saveWorker',w);busy=false;take(d);toast(t('saved'));
+    if(wId){renderWSheet()}else{$('wSheet').hidden=true}}
+  catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
+$('wfDel').addEventListener('click',async()=>{
+  if($('wfDel').dataset.sure!=='1'){$('wfDel').dataset.sure='1';$('wfDel').textContent=t('delWsure');return}
+  if(busy)return;busy=true;try{const d=await call('deleteWorker',wId);busy=false;$('wSheet').hidden=true;take(d);toast(t('deleted'))}
+  catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
+$('wQk').addEventListener('click',ev=>{const b=ev.target.closest('button[data-q]');if(b)$('wlQty').value=b.dataset.q});
+$('wlAdd').addEventListener('click',async()=>{
+  const q=parseFloat($('wlQty').value);if(!(q>0)){$('wErr').textContent=t('errQty');return}if(busy)return;$('wErr').textContent='';
+  busy=true;try{const d=await call('saveWork',{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),wid:wId,date:$('wlDate').value||today(),qty:q,note:''});busy=false;$('wlQty').value='';take(d);toast(t('saved'))}
+  catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
+$('wLog').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-d]');if(!b||busy)return;
+  if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent=t('sure');return}
+  busy=true;try{const d=await call('deleteWork',b.dataset.d);busy=false;take(d);toast(t('deleted'))}catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
+$('wPay').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(!w)return;const m=wm();$('wSheet').hidden=true;curType='salary';openForm(null);$('fWorker').value=w.name;$('fFor').value=m;$('fAmt').dataset.touched='';suggestAmt()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$('wSheet').hidden=true});
+for(const b of document.querySelectorAll('.tab'))b.addEventListener('click',()=>{view=b.dataset.v;
+  for(const x of document.querySelectorAll('.tab'))x.setAttribute('aria-selected',x===b);
+  $('vAll').hidden=view!=='all';$('vWorkers').hidden=view!=='workers';$('vCheques').hidden=view!=='cheques'});
+$('q').addEventListener('input',render);$('ft').addEventListener('change',render);
+$('mon').addEventListener('change',()=>{month=$('mon').value;render()});
+$('lang').addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem('khata-lang',L)}catch(_){}applyLang();$('status').textContent=loaded?t('hello')+' '+meName+' · '+t('synced'):t('loading')});
+
+function setAuth(m){aMode=m;for(const b of $('aSeg').children)b.setAttribute('aria-pressed',b.dataset.a===m);otpFor='';$('gOtp').hidden=true;$('gName').hidden=m!=='register';$('aTitle').textContent=m==='register'?t('aT2'):t('aT1');$('aGo').textContent=m==='register'?t('aSend'):t('aLogin');$('aErr').textContent=''}
+function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth')}catch(_){}entries=[];workers=[];work=[];$('wSheet').hidden=true;loaded=false;render();$('auth').hidden=false}
+$('aSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setAuth(b.dataset.a)});
+$('aLang').addEventListener('click',()=>$('lang').click());
+$('logout').addEventListener('click',logout);
+$('aPhone').addEventListener('input',()=>{if(otpFor)setAuth('register')});
+$('authForm').addEventListener('submit',async ev=>{ev.preventDefault();$('aErr').textContent='';$('aErr').style.color='';$('aGo').disabled=true;
+  try{let r;
+    if(aMode==='register'&&!otpFor){const s=await raw('register',$('aName').value,$('aPhone').value,$('aPin').value);otpFor=s.sent;$('gOtp').hidden=false;$('aGo').textContent=t('aVerify');$('aErr').style.color='var(--in)';$('aErr').textContent=t('sentTo');$('aOtp').focus();return}
+    else if(aMode==='register')r=await raw('verifyOtp',otpFor,$('aOtp').value);
+    else r=await raw('login',$('aPhone').value,$('aPin').value);
+    token=r.token;meName=r.user.name;try{localStorage.setItem('khata-auth',JSON.stringify({token:token,name:meName}))}catch(_){}
+    $('aPin').value='';$('auth').hidden=true;$('status').textContent=t('loading');refresh()}
+  catch(err){const k=String(err&&err.message||err).match(/NAME|PHONE|PIN|EXISTS|WRONG|EMAIL|NOTALLOWED|OTP|EXPIRED|TRIES|LOCKED/);if(k&&/EXPIRED|TRIES/.test(k[0])){otpFor='';$('gOtp').hidden=true;$('aGo').textContent=t('aSend')}$('aErr').textContent=k?t('errs')[k[0]]:String(err&&err.message||err)}
+  finally{$('aGo').disabled=false}});
+try{const s=JSON.parse(localStorage.getItem('khata-auth')||'null');if(s&&s.token){token=s.token;meName=s.name||''}}catch(_){}
+$('status').textContent=t('loading');
+applyLang();
+if(token)refresh();else $('auth').hidden=false;
+setInterval(refresh,20000); // pick up the partner's entries every 20 seconds
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+}
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
