@@ -106,7 +106,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <div class="ledger" id="list"></div>
 <div class="sum" id="listSum"></div>
-<div class="wrap"><button class="ghost" id="repBtn" data-k="report"></button><a class="ghost" id="sheetLink" target="_blank" data-k="openSheet"></a></div>
+<div class="wrap"><button class="ghost" id="repBtn" data-k="report"></button><button class="ghost" id="fixBtn" data-k="fixedBtn"></button><a class="ghost" id="sheetLink" target="_blank" data-k="openSheet"></a></div>
 </section>
 <section id="vParties" hidden>
 <div class="bar"><input id="pq" type="search" data-p="pSearch"></div>
@@ -117,6 +117,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <section id="vJob" hidden>
 <div class="bar"><button class="pri addw" id="jAdd" data-k="jAddBtn"></button></div>
 <div class="box" id="jToday"></div>
+<div class="box" id="jMonth"></div>
 <div class="ledger" id="jList"></div>
 <p class="note" data-k="jNote"></p>
 </section>
@@ -207,9 +208,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="box" id="jSum" hidden></div>
 <div id="gJwho"><label data-k="jWho"></label><div class="seg aseg" id="jWhoSeg"><button type="button" data-w="karigar"></button><button type="button" data-w="vyapari"></button></div></div>
 <hr class="hr">
-<div class="seg" id="jSeg"><button type="button" data-d="out"></button><button type="button" data-d="in"></button><button type="button" data-d="pay"></button></div>
+<div class="seg" id="jSeg"><button type="button" data-d="out"></button><button type="button" data-d="ready"></button><button type="button" data-d="in"></button><button type="button" data-d="pay"></button></div>
 <div class="two">
 <div><label for="jfDate" data-k="date"></label><input id="jfDate" type="date"></div>
+<div><label for="jfLot" data-k="jLot"></label><input id="jfLot" list="jlots"><datalist id="jlots"></datalist></div>
+</div>
+<div class="two">
 <div><label for="jfItem" data-k="jItem"></label><input id="jfItem"></div>
 </div>
 <div class="two" id="jQtyRow">
@@ -234,6 +238,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="err" id="cErr"></div>
 <div id="cList" style="margin-top:8px"></div>
 <div class="acts"><button class="ghost" type="button" id="cClose" data-k="close"></button></div>
+</div>
+</div>
+<div class="sheet" id="xSheet" hidden>
+<div class="form f" id="xForm">
+<h2 data-k="fixTitle"></h2>
+<p class="note" style="margin-top:0" data-k="fixNote"></p>
+<div class="ledger" id="xList"></div>
+<hr class="hr">
+<h3 style="margin:0 0 6px" id="xFormT"></h3>
+<div class="seg aseg" id="xKind"><button type="button" data-x="expense"></button><button type="button" data-x="salary"></button></div>
+<div id="gXname"><label for="xfName" data-k="fixName"></label><input id="xfName"></div>
+<div id="gXworker"><label for="xfWorker" data-k="worker"></label><select id="xfWorker"></select></div>
+<div id="gXcat"><label for="xfCat" data-k="cat"></label><input id="xfCat" list="cats"></div>
+<div class="two">
+<div><label for="xfAmt" data-k="amount"></label><input id="xfAmt" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="xfDay" data-k="fixDay"></label><input id="xfDay" type="number" inputmode="numeric" min="1" max="28"></div>
+</div>
+<label for="xfMode" data-k="mode"></label><select id="xfMode"></select>
+<div class="err" id="xErr"></div>
+<div class="acts"><button class="pri" type="button" id="xfSave" data-k="save"></button><button class="ghost" type="button" id="xfNew" data-k="fixNew"></button><button class="ghost" type="button" id="xClose" data-k="close"></button></div>
 </div>
 </div>
 <div class="sheet" id="rSheet" hidden>
@@ -321,7 +345,7 @@ jAddBtn:'+ नई जॉब वर्क एंट्री',jNote:'नया �
 jParty:'कारीगर / कंपनी का नाम',jItem:'माल / काम',jQty:'कितना',jUnit:'यूनिट (मीटर, नग, किलो)',jRate:'रेट प्रति यूनिट ₹',jAmt:'मज़दूरी ₹',jAddLine:'+ जोड़ें',
 jOut:'माल भेजा',jIn:'माल आया',jPay:'मज़दूरी दी',jSent:'भेजा',jBack:'आया',jPend:'बाकी माल',jEarn:'मज़दूरी बनी',jPaid:'मज़दूरी दी',jLeft:'मज़दूरी बाकी',noJ:'अभी कोई जॉब वर्क दर्ज नहीं।',noJL:'इस कारीगर की कोई एंट्री नहीं।',
 errParty:'नाम डालें।',errJQty:'मात्रा डालें।',errJAmt:'रकम डालें।',
-jWho:'यह किसका काम है',kar:'कारीगर',vya:'व्यापारी',jKarB:'कारीगर को काम दिया',jVyaB:'व्यापारी से काम लिया',vIn:'व्यापारी से माल आया',vOut:'काम करके माल भेजा',vPay:'मज़दूरी मिली',jHold:'हमारे पास बाकी माल',jGet:'मज़दूरी लेनी है',jRateV:'काम का रेट (प्रति यूनिट) ₹',cameToday:'आज आया माल',wentToday:'आज भेजा माल',from:'से',to:'तक',repFor:'की रिपोर्ट',noRep:'इस समय में कोई एंट्री नहीं।',catWise:'कैटेगरी के हिसाब से'});
+jLot:'लॉट / चिट नंबर',jReady:'तैयार हुआ',noLotL:'बिना लॉट',lotT:'लॉट',sCame:'आया',sReady:'तैयार',sSent:'भेजा',sPaid:'पैसा',lotOpen:'बाकी है',lotDone:'पूरा हो गया',madeMonth:'इस महीने बनाया',noMade:'इस महीने किसी का माल नहीं बना।',fixedBtn:'फिक्स खर्च',fixTitle:'हर महीने के फिक्स खर्च',fixNote:'यहाँ लिखा खर्च हर महीने अपनी तारीख को अपने आप खाते में चढ़ जाएगा। रकम बदल जाए तो एंट्री पर टैप करके बदल दें।',fixName:'खर्च का नाम (जैसे दुकान का किराया)',fixExp:'खर्च',fixSal:'कर्मचारी की सैलरी',fixDay:'हर महीने की तारीख',fixOn:'चालू',fixOff:'बंद',fixNew:'नया',fixNewT:'नया फिक्स खर्च',fixEditT:'बदलें',noFix:'अभी कोई फिक्स खर्च नहीं।',fixEvery:'हर महीने की',fixDone:'इस महीने चढ़ चुका',errWorkerSel:'कर्मचारी चुनें।',jWho:'यह किसका काम है',kar:'कारीगर',vya:'व्यापारी',jKarB:'कारीगर को काम दिया',jVyaB:'व्यापारी से काम लिया',vIn:'व्यापारी से माल आया',vOut:'काम करके माल भेजा',vPay:'मज़दूरी मिली',jHold:'हमारे पास बाकी माल',jGet:'मज़दूरी लेनी है',jRateV:'काम का रेट (प्रति यूनिट) ₹',cameToday:'आज आया माल',wentToday:'आज भेजा माल',from:'से',to:'तक',repFor:'की रिपोर्ट',noRep:'इस समय में कोई एंट्री नहीं।',catWise:'कैटेगरी के हिसाब से'});
 Object.assign(T.en,{credSale:'Sold on credit',credBuy:'Bought on credit',profit:'Profit',noCat:'No category',dueL2:'Money received or paid',tCash:'Cash in hand',tBank:'Bank / online',tabP:'Parties (credit)',tabJ:'Job work',report:'Report',
 pSearch:'Search party…',pNote:'Only people with credit marked on an entry appear here. Tap a party for the full account and to add "money received / paid".',
 dueL:'How much of this is on credit',dueAll:'All on credit',dueHelp:'Leave 0 if the money was fully received or paid.',
@@ -332,14 +356,14 @@ jAddBtn:'+ New job work entry',jNote:'When adding a new name, pick whether you g
 jParty:'Worker / company name',jItem:'Material / work',jQty:'How much',jUnit:'Unit (metres, pcs, kg)',jRate:'Rate per unit ₹',jAmt:'Wages ₹',jAddLine:'+ Add',
 jOut:'Material sent',jIn:'Material back',jPay:'Wages paid',jSent:'Sent',jBack:'Back',jPend:'Still out',jEarn:'Wages earned',jPaid:'Wages paid',jLeft:'Wages due',noJ:'No job work recorded yet.',noJL:'No entries for this worker.',
 errParty:'Enter a name.',errJQty:'Enter the quantity.',errJAmt:'Enter the amount.',
-jWho:'Whose work is this',kar:'Worker',vya:'Trader',jKarB:'We gave work out',jVyaB:'We took work in',vIn:'Material in from trader',vOut:'Finished work sent',vPay:'Wages received',jHold:'Still with us',jGet:'Wages to receive',jRateV:'Job work rate (per unit) ₹',cameToday:'Came in today',wentToday:'Sent out today',from:'From',to:'To',repFor:'report',noRep:'No entries in this period.',catWise:'By category'});
+jLot:'Lot / chit number',jReady:'Finished',noLotL:'No lot',lotT:'Lot',sCame:'In',sReady:'Finished',sSent:'Sent',sPaid:'Money',lotOpen:'Still open',lotDone:'Completed',madeMonth:'Made this month',noMade:'Nothing made this month.',fixedBtn:'Fixed costs',fixTitle:'Fixed monthly costs',fixNote:'Anything listed here is written into the khata by itself every month, on its date. If the amount differs, tap the entry and change it.',fixName:'Name (e.g. shop rent)',fixExp:'Expense',fixSal:'Worker salary',fixDay:'Day of the month',fixOn:'On',fixOff:'Off',fixNew:'New',fixNewT:'New fixed cost',fixEditT:'Edit',noFix:'No fixed costs yet.',fixEvery:'every month on the',fixDone:'already written this month',errWorkerSel:'Pick a worker.',jWho:'Whose work is this',kar:'Worker',vya:'Trader',jKarB:'We gave work out',jVyaB:'We took work in',vIn:'Material in from trader',vOut:'Finished work sent',vPay:'Wages received',jHold:'Still with us',jGet:'Wages to receive',jRateV:'Job work rate (per unit) ₹',cameToday:'Came in today',wentToday:'Sent out today',from:'From',to:'To',repFor:'report',noRep:'No entries in this period.',catWise:'By category'});
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let L='hi';try{L=localStorage.getItem('khata-lang')||'hi'}catch(_){}
-let token='',meName='',users={},aMode='login',otpFor='',loaded=false,entries=[],workers=[],work=[],job=[],cats=[],me='',view='all',editId=null,curType='income',month=today().slice(0,7),busy=false;
+let token='',meName='',users={},aMode='login',otpFor='',loaded=false,entries=[],workers=[],work=[],job=[],cats=[],fixed=[],me='',view='all',editId=null,curType='income',month=today().slice(0,7),busy=false;
 const t=k=>T[L][k];
 
 const sign=e=>e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
@@ -361,6 +385,8 @@ $('wfKind').innerHTML=['daily','piece','monthly'].map(k=>`<option value="${k}">$
 $('wfDel').textContent=t('delW');
 for(const b of $('jSeg').children)b.textContent=t({out:'jOut',in:'jIn',pay:'jPay'}[b.dataset.d]);
 $('jWhoSeg').children[0].textContent=t('jKarB');$('jWhoSeg').children[1].textContent=t('jVyaB');
+$('xKind').children[0].textContent=t('fixExp');$('xKind').children[1].textContent=t('fixSal');
+$('xfMode').innerHTML=['cash','upi','bank','card'].map(k=>`<option value="${k}">${t('md')[k]}</option>`).join('');
 $('fDel').textContent=t('del');
 $('aLang').textContent=t('other');setAuth(aMode);
 render();
@@ -474,10 +500,12 @@ location.href='https://wa.me/?text='+encodeURIComponent(msg)});
 
 // ---------- job work: both sides - work we give out, and work we take in ----------
 const jname=j=>String(j.party||'').trim();
-const JL={karigar:{out:'jOut',in:'jIn',pay:'jPay'},vyapari:{out:'vIn',in:'vOut',pay:'vPay'}};
+const JL={karigar:{out:'jOut',ready:'jReady',in:'jIn',pay:'jPay'},vyapari:{out:'vIn',ready:'jReady',in:'vOut',pay:'vPay'}};
+const SL={out:'sCame',ready:'sReady',in:'sSent',pay:'sPaid'};
 function jWho(name){const r=job.filter(j=>jname(j)===name)[0];return r&&r.kind==='vyapari'?'vyapari':'karigar'}
 function jCalc(name){const ls=job.filter(j=>jname(j)===name);const units={};let earn=0,paid=0;
 for(const j of ls){if(j.dir==='pay'){paid+=+j.amount||0;continue}
+if(j.dir==='ready')continue;
 const u=(j.unit||'').trim()||'-';units[u]=units[u]||{o:0,i:0};
 if(j.dir==='out')units[u].o+=+j.qty||0;else{units[u].i+=+j.qty||0;earn+=+j.amount||0}}
 return{units:units,earn:earn,paid:paid,left:Math.round((earn-paid)*100)/100}}
@@ -485,14 +513,23 @@ const pendText=c=>Object.keys(c.units).map(u=>{const v=c.units[u],p=Math.round((
 return p?`${p} ${u==='-'?'':u}`:''}).filter(Boolean).join(', ');
 const qtyText=m=>{const k=Object.keys(m).filter(u=>m[u]);return k.length?k.map(u=>`${Math.round(m[u]*1000)/1000} ${u==='-'?'':u}`).join(', '):'0'};
 function jLastRate(n){const ls=job.filter(j=>jname(j)===n&&(+j.rate||0)>0).sort((a,b)=>(+b.at||0)-(+a.at||0));return ls.length?+ls[0].rate:0}
+// what was finished and sent back in one month, party by party: how much work and how much it earned
+function madeIn(n,m){const q={};let amt=0;
+for(const j of job){if(jname(j)!==n||j.dir!=='in'||!String(j.date).startsWith(m))continue;
+const u=(j.unit||'').trim()||'-';q[u]=(q[u]||0)+(+j.qty||0);amt+=+j.amount||0}
+return{q:q,amt:Math.round(amt*100)/100}}
+function jMonthBox(){const m=wm();
+const names=[...new Set(job.map(jname).filter(Boolean))];
+const rows=names.map(n=>({n:n,d:madeIn(n,m)})).filter(x=>x.d.amt>0||Object.keys(x.d.q).length);
+$('jMonth').innerHTML=rows.length?`${t('madeMonth')}:<br>`+rows.map(x=>`${esc(x.n)} — <b class="num">${esc(qtyText(x.d.q))}</b>${x.d.amt?' = <b class="num">'+inr(x.d.amt)+'</b>':''}`).join('<br>'):t('noMade')}
 // material that reached our shop today, and material that left it today
 function jTodayBox(){const d=today(),came={},went={};
-for(const j of job){if(String(j.date)!==d||j.dir==='pay')continue;
+for(const j of job){if(String(j.date)!==d||j.dir==='pay'||j.dir==='ready')continue;
 const arrive=j.kind==='vyapari'?j.dir==='out':j.dir==='in';
 const u=(j.unit||'').trim()||'-',m=arrive?came:went;m[u]=(m[u]||0)+(+j.qty||0)}
 $('jToday').innerHTML=`${t('cameToday')}: <b class="num">${esc(qtyText(came))}</b><br>${t('wentToday')}: <b class="num">${esc(qtyText(went))}</b>`}
 function renderJob(){
-jTodayBox();
+jTodayBox();jMonthBox();
 const names=[...new Set(job.map(jname).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 $('jparties').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
 $('junits').innerHTML=[...new Set(job.map(j=>(j.unit||'').trim()).filter(Boolean))].map(u=>`<option value="${esc(u)}">`).join('');
@@ -504,26 +541,41 @@ function jSetWho(k){jW=k==='vyapari'?'vyapari':'karigar';
 for(const b of $('jWhoSeg').children)b.setAttribute('aria-pressed',b.dataset.w===jW);jKind()}
 function jKind(){for(const b of $('jSeg').children){b.setAttribute('aria-pressed',b.dataset.d===jDir);b.textContent=t(JL[jW][b.dataset.d])}
 $('jQtyRow').hidden=jDir==='pay';
-const noRate=jDir==='pay'||(jW==='karigar'&&jDir==='out');
-$('jfRate').parentElement.hidden=noRate;
-$('jfAmt').parentElement.hidden=jDir==='out';
-$('jRateRow').hidden=noRate&&jDir==='out';
+const showRate=jDir==='in'||(jDir==='out'&&jW==='vyapari');
+$('jfRate').parentElement.hidden=!showRate;
+$('jfAmt').parentElement.hidden=!(jDir==='in'||jDir==='pay');
+$('jRateRow').hidden=!showRate&&!(jDir==='in'||jDir==='pay');
 $('jfRateL').textContent=jW==='vyapari'?t('jRateV'):t('jRate');
 $('jfAmtL').textContent=t('jAmt');$('jfAmt').readOnly=jDir!=='pay';jAmtCalc()}
 function jAmtCalc(){if(jDir==='in')$('jfAmt').value=((parseFloat($('jfQty').value)||0)*(parseFloat($('jfRate').value)||0))||''}
 function openJ(n){$('jfParty').value=n||'';$('jfParty').readOnly=!!n;$('jTitle').textContent=n||t('jAddBtn');
-jDir='out';$('jfDate').value=today();$('jfItem').value='';$('jfQty').value='';$('jfUnit').value='';$('jfRate').value='';$('jfAmt').value='';$('jErr').textContent='';
+jDir='out';$('jfDate').value=today();$('jfItem').value='';$('jfLot').value='';$('jfQty').value='';$('jfUnit').value='';$('jfRate').value='';$('jfAmt').value='';$('jErr').textContent='';
 jSetWho(n?jWho(n):'karigar');
 $('jSheet').hidden=false;renderJSheet();if(!n)setTimeout(()=>$('jfParty').focus(),50)}
+// one lot from start to finish: material in, finished, sent back, money
+function lotBlocks(n){const ls=job.filter(j=>jname(j)===n);const map={};
+for(const j of ls){const k=String(j.lot||'').trim();(map[k]=map[k]||[]).push(j)}
+return Object.keys(map).map(k=>{const rows=map[k].slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.at-b.at);
+let inQ=0,outQ=0,earn=0,paid=0,item='';
+for(const j of rows){if(j.dir==='pay'){paid+=+j.amount||0;continue}if(j.dir==='ready')continue;
+if(j.item&&!item)item=j.item;
+if(j.dir==='out')inQ+=+j.qty||0;else{outQ+=+j.qty||0;earn+=+j.amount||0}}
+const last=rows[rows.length-1];
+return{lot:k,rows:rows,item:item,left:Math.round((earn-paid)*100)/100,open:Math.round((inQ-outQ)*1000)/1000,when:String(last.date)+String(last.at)}})
+.sort((a,b)=>b.when.localeCompare(a.when))}
 function renderJSheet(){const n=$('jfParty').value.trim();
 const has=!!n&&job.some(j=>jname(j)===n);$('jSum').hidden=!has;$('gJwho').hidden=has;
+$('jlots').innerHTML=[...new Set(job.filter(j=>jname(j)===n).map(j=>String(j.lot||'').trim()).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('');
 if(has){if(jWho(n)!==jW)jSetWho(jWho(n));
-const c=jCalc(n),p=pendText(c);
+const c=jCalc(n),p=pendText(c),md=madeIn(n,wm());
 if(!$('jfRate').value){const r=jLastRate(n);if(r)$('jfRate').value=r;jAmtCalc()}
-$('jSum').innerHTML=`${jW==='vyapari'?t('jHold'):t('jPend')}: <b class="num">${p?esc(p):'0'}</b><br>${t('jEarn')}: <b class="num">${inr(c.earn)}</b> · ${jW==='vyapari'?t('vPay'):t('jPaid')}: <b class="num">${inr(c.paid)}</b><br>${jW==='vyapari'?t('jGet'):t('jLeft')}: <b class="num">${inr(c.left)}</b>`}
-const ls=job.filter(j=>jname(j)===n).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.at-a.at);
-$('jLog').innerHTML=ls.length?ls.map(j=>{const what=j.dir==='pay'?`${t(JL[jW].pay)} ${inr(j.amount)}`:`${t(JL[jW][j.dir])} ${j.qty} ${esc(j.unit||'')}${j.dir==='in'&&j.amount?' = '+inr(j.amount):''}`;
-return `<div class="lrow"><span>${esc(String(j.date).split('-').reverse().join('-'))} · ${what}${j.item?' · '+esc(j.item):''}</span><button type="button" data-d="${esc(j.id)}">${t('del')}</button></div>`}).join(''):`<div class="empty">${t('noJL')}</div>`;
+$('jSum').innerHTML=`${jW==='vyapari'?t('jHold'):t('jPend')}: <b class="num">${p?esc(p):'0'}</b><br>${t('jEarn')}: <b class="num">${inr(c.earn)}</b> · ${jW==='vyapari'?t('vPay'):t('jPaid')}: <b class="num">${inr(c.paid)}</b><br>${jW==='vyapari'?t('jGet'):t('jLeft')}: <b class="num">${inr(c.left)}</b><br>${t('madeMonth')}: <b class="num">${esc(qtyText(md.q))}</b>${md.amt?' = <b class="num">'+inr(md.amt)+'</b>':''}`}
+const blocks=n?lotBlocks(n):[];
+$('jLog').innerHTML=blocks.length?blocks.map(bl=>{
+const head=`<b>${bl.lot?esc(t('lotT')+' '+bl.lot):t('noLotL')}</b>${bl.item?' · '+esc(bl.item):''} · ${bl.open>0||bl.left>0?t('lotOpen'):t('lotDone')}`;
+const lines=bl.rows.map(j=>{const what=j.dir==='pay'?inr(j.amount):`${j.qty} ${esc(j.unit||'')}${j.dir==='in'&&j.amount?' = '+inr(j.amount):''}`;
+return `<div class="lrow"><span>${t(SL[j.dir])}: ${esc(String(j.date).split('-').reverse().join('-'))} · ${what}</span><button type="button" data-d="${esc(j.id)}">${t('del')}</button></div>`}).join('');
+return `<div class="box">${head}${lines}</div>`}).join(''):`<div class="empty">${t('noJL')}</div>`;
 }
 $('jAdd').addEventListener('click',()=>openJ(null));
 $('jList').addEventListener('click',ev=>{const r=ev.target.closest('.row[data-j]');if(r)openJ(r.dataset.j)});
@@ -540,7 +592,7 @@ const qty=parseFloat($('jfQty').value)||0,amt=parseFloat($('jfAmt').value)||0;
 if(jDir!=='pay'&&!(qty>0)){$('jErr').textContent=t('errJQty');return}
 if(jDir==='pay'&&!(amt>0)){$('jErr').textContent=t('errJAmt');return}
 if(busy)return;$('jErr').textContent='';busy=true;
-try{const d=await call('saveJob',{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dir:jDir,party:party,kind:jW,
+try{const d=await call('saveJob',{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dir:jDir,party:party,kind:jW,lot:$('jfLot').value.trim(),
 item:$('jfItem').value.trim(),qty:qty,unit:$('jfUnit').value.trim(),rate:parseFloat($('jfRate').value)||0,amount:amt,
 date:$('jfDate').value||today(),note:'',mode:'cash'});
 busy=false;$('jfQty').value='';$('jfAmt').value='';$('jfParty').readOnly=true;take(d);toast(t('saved'))}
@@ -549,6 +601,44 @@ $('jLog').addEventListener('click',async ev=>{const b=ev.target.closest('button[
 if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent=t('sure');return}
 busy=true;try{const d=await call('deleteJob',b.dataset.d);busy=false;take(d);toast(t('deleted'))}
 catch(err){$('jErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
+
+// ---------- fixed monthly costs: rent, maintenance, fixed salaries ----------
+let xId=null,xKind='expense';
+function xSetKind(k){xKind=k==='salary'?'salary':'expense';
+for(const b of $('xKind').children)b.setAttribute('aria-pressed',b.dataset.x===xKind);
+$('gXworker').hidden=xKind!=='salary';$('gXcat').hidden=xKind==='salary';$('gXname').hidden=xKind==='salary'}
+function xOpenNew(){xId=null;xSetKind('expense');$('xFormT').textContent=t('fixNewT');
+$('xfName').value='';$('xfCat').value='';$('xfAmt').value='';$('xfDay').value='5';$('xfMode').value='cash';$('xErr').textContent=''}
+function xOpenEdit(f){xId=f.id;xSetKind(f.type);$('xFormT').textContent=t('fixEditT');
+$('xfName').value=f.name||'';$('xfCat').value=f.cat||'';$('xfAmt').value=f.amount||'';$('xfDay').value=f.day||1;
+$('xfMode').value=f.mode||'cash';if(f.worker)$('xfWorker').value=f.worker;$('xErr').textContent=''}
+function renderFixed(){
+$('xfWorker').innerHTML=workers.length?workers.map(w=>`<option>${esc(w.name)}</option>`).join(''):`<option value="">${t('errW')}</option>`;
+$('cats').innerHTML=catList('expense').map(v=>`<option value="${esc(v)}">`).join('');
+const m=today().slice(0,7);
+$('xList').innerHTML=fixed.length?fixed.map(f=>{
+const label=f.type==='salary'?`${t('salary')}: ${f.worker||''}`:(f.name||'');
+const sub=`${t('fixEvery')} ${f.day} · ${f.active?t('fixOn'):t('fixOff')}${String(f.lastDone||'')>=m?' · '+t('fixDone'):''}`;
+return `<div class="row out" data-f="${esc(f.id)}" tabindex="0"><div class="d"><b>${esc(String(f.day))}</b></div><div><div class="t">${esc(label)}</div><div class="s">${esc(sub)}</div></div><div class="amt num out">${inr(f.amount)}</div></div>`}).join(''):`<div class="empty">${t('noFix')}</div>`}
+$('fixBtn').addEventListener('click',()=>{xOpenNew();$('xSheet').hidden=false;renderFixed()});
+$('xClose').addEventListener('click',()=>{$('xSheet').hidden=true});
+$('xSheet').addEventListener('click',ev=>{if(ev.target.id==='xSheet')$('xSheet').hidden=true});
+$('xKind').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)xSetKind(b.dataset.x)});
+$('xfNew').addEventListener('click',xOpenNew);
+$('xList').addEventListener('click',ev=>{const r=ev.target.closest('.row[data-f]');if(!r)return;
+const f=fixed.find(x=>x.id===r.dataset.f);if(f)xOpenEdit(f)});
+$('xList').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.click()});
+$('xfSave').addEventListener('click',async()=>{
+const amt=parseFloat($('xfAmt').value)||0;
+if(!(amt>0)){$('xErr').textContent=t('errAmt');return}
+if(xKind==='salary'&&!$('xfWorker').value){$('xErr').textContent=t('errWorkerSel');return}
+if(xKind==='expense'&&!$('xfName').value.trim()){$('xErr').textContent=t('errName');return}
+if(busy)return;busy=true;$('xErr').textContent='';
+const f={id:xId||('x'+Date.now().toString(36)),type:xKind,name:xKind==='salary'?('सैलरी / Salary: '+$('xfWorker').value):$('xfName').value.trim(),
+cat:xKind==='salary'?'':$('xfCat').value.trim(),worker:xKind==='salary'?$('xfWorker').value:'',party:'',
+amount:amt,day:Math.min(28,Math.max(1,parseInt($('xfDay').value,10)||1)),mode:$('xfMode').value,active:true};
+try{const d=await call('saveFixed',f);busy=false;take(d);xOpenNew();renderFixed();toast(t('saved'))}
+catch(err){$('xErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 
 // ---------- categories the owners edit themselves ----------
 function renderCats(){const x=curType;
@@ -607,7 +697,7 @@ const API='https://script.google.com/macros/s/AKfycbwrds3N3SK6O8wLUSxMXe2dHPVHOk
 function raw(fn,...a){if(API)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err);return j.data});
 return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)})}
 function call(fn,arg){return raw(fn,token,arg).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})}
-function take(d){entries=d.entries||[];work=d.work||[];job=d.job||[];cats=d.cats||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats()}
+function take(d){entries=d.entries||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed()}
 async function refresh(){if(busy||!token||!$('sheet').hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
 
 // ---------- form ----------
@@ -715,7 +805,7 @@ $('mon').addEventListener('change',()=>{month=$('mon').value;render()});
 $('lang').addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem('khata-lang',L)}catch(_){}applyLang();$('status').textContent=loaded?t('hello')+' '+meName+' · '+t('synced'):t('loading')});
 
 function setAuth(m){aMode=m;for(const b of $('aSeg').children)b.setAttribute('aria-pressed',b.dataset.a===m);otpFor='';$('gOtp').hidden=true;$('gName').hidden=m!=='register';$('aTitle').textContent=m==='register'?t('aT2'):t('aT1');$('aGo').textContent=m==='register'?t('aSend'):t('aLogin');$('aErr').textContent=''}
-function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];for(const x of ['wSheet','pSheet','jSheet','cSheet','rSheet'])$(x).hidden=true;loaded=false;render();$('auth').hidden=false}
+function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];fixed=[];for(const x of ['wSheet','pSheet','jSheet','cSheet','rSheet','xSheet'])$(x).hidden=true;loaded=false;render();$('auth').hidden=false}
 $('aSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setAuth(b.dataset.a)});
 $('aLang').addEventListener('click',()=>$('lang').click());
 $('logout').addEventListener('click',logout);
@@ -743,4 +833,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 
 
 
-<hr class="hr">
+
+ 
+ 
