@@ -546,10 +546,10 @@ $('jfRate').parentElement.hidden=!showRate;
 $('jfAmt').parentElement.hidden=!(jDir==='in'||jDir==='pay');
 $('jRateRow').hidden=!showRate&&!(jDir==='in'||jDir==='pay');
 $('jfRateL').textContent=jW==='vyapari'?t('jRateV'):t('jRate');
-$('jfAmtL').textContent=t('jAmt');$('jfAmt').readOnly=jDir!=='pay';jAmtCalc()}
-function jAmtCalc(){if(jDir==='in')$('jfAmt').value=((parseFloat($('jfQty').value)||0)*(parseFloat($('jfRate').value)||0))||''}
+$('jfAmtL').textContent=t('jAmt');$('jfAmt').readOnly=jDir!=='pay';jAmtCalc();jLotFill()}
+function jAmtCalc(){if(jDir==='in')$('jfAmt').value=((parseFloat($('jfQty').value)||0)*(parseFloat($('jfRate').value)||0))||''}let jFilling=false;function jLotFill(){if(jFilling)return;const l=$('jfLot').value.trim();if(!l)return;jFilling=true;try{let n=$('jfParty').value.trim();if(!n){const owners=[...new Set(job.filter(j=>String(j.lot||'').trim()===l).map(jname).filter(Boolean))];if(owners.length!==1)return;n=owners[0];$('jfParty').value=n;$('jfParty').readOnly=true;renderJSheet()}const ls=job.filter(j=>jname(j)===n&&String(j.lot||'').trim()===l);if(!ls.length)return;const lastOf=k=>{const v=ls.filter(k);return v.length?v[v.length-1]:null};const it=lastOf(j=>!!j.item),un=lastOf(j=>!!j.unit),ra=lastOf(j=>(+j.rate||0)>0);const put=(el,v)=>{if(v==null||v==='')return;const e=$(el);if(!e.value||e.dataset.auto==='1'){e.value=v;e.dataset.auto='1'}};if(it)put('jfItem',it.item);if(un)put('jfUnit',un.unit);if(ra)put('jfRate',ra.rate);let inQ=0,readyQ=0,sentQ=0,earn=0,paid=0;for(const j of ls){const q=+j.qty||0,a=+j.amount||0;if(j.dir==='out')inQ+=q;else if(j.dir==='ready')readyQ+=q;else if(j.dir==='in'){sentQ+=q;earn+=a}else if(j.dir==='pay')paid+=a}const qEl=$('jfQty'),aEl=$('jfAmt');if(jDir==='ready'||jDir==='in'){const left=jDir==='ready'?inQ-readyQ:(readyQ>0?readyQ:inQ)-sentQ;if(!qEl.value||qEl.dataset.auto==='1'){qEl.value=left>0?Math.round(left*1000)/1000:'';qEl.dataset.auto='1'}}if(jDir==='pay'){const due=Math.round((earn-paid)*100)/100;if(!aEl.value||aEl.dataset.auto==='1'){aEl.value=due>0?due:'';aEl.dataset.auto='1'}}jAmtCalc()}finally{jFilling=false}}
 function openJ(n){$('jfParty').value=n||'';$('jfParty').readOnly=!!n;$('jTitle').textContent=n||t('jAddBtn');
-jDir='out';$('jfDate').value=today();$('jfItem').value='';$('jfLot').value='';$('jfQty').value='';$('jfUnit').value='';$('jfRate').value='';$('jfAmt').value='';$('jErr').textContent='';
+jDir='out';$('jfDate').value=today();$('jfItem').value='';$('jfLot').value='';$('jfQty').value='';$('jfUnit').value='';$('jfRate').value='';$('jfAmt').value='';$('jErr').textContent='';for(const k of ['jfQty','jfAmt','jfRate','jfItem','jfUnit'])$(k).dataset.auto='';
 jSetWho(n?jWho(n):'karigar');
 $('jSheet').hidden=false;renderJSheet();if(!n)setTimeout(()=>$('jfParty').focus(),50)}
 // one lot from start to finish: material in, finished, sent back, money
@@ -568,7 +568,7 @@ const has=!!n&&job.some(j=>jname(j)===n);$('jSum').hidden=!has;$('gJwho').hidden
 $('jlots').innerHTML=[...new Set(job.filter(j=>jname(j)===n).map(j=>String(j.lot||'').trim()).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('');
 if(has){if(jWho(n)!==jW)jSetWho(jWho(n));
 const c=jCalc(n),p=pendText(c),md=madeIn(n,wm());
-if(!$('jfRate').value){const r=jLastRate(n);if(r)$('jfRate').value=r;jAmtCalc()}
+if(!$('jfRate').value){const r=jLastRate(n);if(r){$('jfRate').value=r;$('jfRate').dataset.auto='1'}jAmtCalc()}
 $('jSum').innerHTML=`${jW==='vyapari'?t('jHold'):t('jPend')}: <b class="num">${p?esc(p):'0'}</b><br>${t('jEarn')}: <b class="num">${inr(c.earn)}</b> · ${jW==='vyapari'?t('vPay'):t('jPaid')}: <b class="num">${inr(c.paid)}</b><br>${jW==='vyapari'?t('jGet'):t('jLeft')}: <b class="num">${inr(c.left)}</b><br>${t('madeMonth')}: <b class="num">${esc(qtyText(md.q))}</b>${md.amt?' = <b class="num">'+inr(md.amt)+'</b>':''}`}
 const blocks=n?lotBlocks(n):[];
 $('jLog').innerHTML=blocks.length?blocks.map(bl=>{
@@ -583,7 +583,7 @@ $('jList').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.click()
 $('jWhoSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)jSetWho(b.dataset.w)});
 $('jSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){jDir=b.dataset.d;jKind()}});
 $('jfQty').addEventListener('input',jAmtCalc);$('jfRate').addEventListener('input',jAmtCalc);
-$('jfParty').addEventListener('change',renderJSheet);
+for(const k of ['jfQty','jfAmt','jfRate','jfItem','jfUnit'])$(k).addEventListener('input',()=>{$(k).dataset.auto=''});$('jfLot').addEventListener('input',jLotFill);$('jfLot').addEventListener('change',jLotFill);$('jfParty').addEventListener('change',()=>{renderJSheet();jLotFill()});
 $('jClose').addEventListener('click',()=>{$('jSheet').hidden=true});
 $('jSheet').addEventListener('click',ev=>{if(ev.target.id==='jSheet')$('jSheet').hidden=true});
 $('jfAdd').addEventListener('click',async()=>{
@@ -595,7 +595,7 @@ if(busy)return;$('jErr').textContent='';busy=true;
 try{const d=await call('saveJob',{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dir:jDir,party:party,kind:jW,lot:$('jfLot').value.trim(),
 item:$('jfItem').value.trim(),qty:qty,unit:$('jfUnit').value.trim(),rate:parseFloat($('jfRate').value)||0,amount:amt,
 date:$('jfDate').value||today(),note:'',mode:'cash'});
-busy=false;$('jfQty').value='';$('jfAmt').value='';$('jfParty').readOnly=true;take(d);toast(t('saved'))}
+busy=false;$('jfQty').value='';$('jfAmt').value='';$('jfQty').dataset.auto='';$('jfAmt').dataset.auto='';$('jfParty').readOnly=true;take(d);jLotFill();toast(t('saved'))}
 catch(err){$('jErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 $('jLog').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-d]');if(!b||busy)return;
 if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent=t('sure');return}
