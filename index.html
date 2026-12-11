@@ -198,6 +198,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <hr class="hr">
 <h3 style="margin:0 0 6px" data-k="workAdd"></h3>
 <div class="two"><div><label for="wlDate" data-k="date"></label><input id="wlDate" type="date"></div><div><label for="wlQty" id="wlQtyL"></label><input id="wlQty" type="number" inputmode="decimal" min="0" step="any"></div></div>
+<div id="gWlRate"><label for="wlRate" data-k="rateThis"></label><input id="wlRate" type="number" inputmode="decimal" min="0" step="any"></div>
 <label for="wlNote" data-k="noteS"></label><input id="wlNote">
 <div class="qk" id="wQk"><button type="button" class="ghost" data-q="1" data-k="fullDay"></button><button type="button" class="ghost" data-q="0.5" data-k="halfDay"></button></div>
 <button class="pri" type="button" id="wlAdd" data-k="wAdd" style="width:100%;margin-top:6px"></button>
@@ -351,12 +352,12 @@ const CATS={expense:['धागा खरीद / Yarn purchase','कपड़�
 income:['कपड़ा बिक्री / Fabric sale','रेडीमेड बिक्री / Garment sale','जॉब वर्क आमदनी / Job work income','एडवांस मिला / Advance received','पुराना बाकी मिला / Old dues received','अन्य / Other']};
 
 Object.assign(T.hi,{wAddBtn:'+ नया कर्मचारी जोड़ें',wAdd:'+ जोड़ें',wKind:'सैलरी कैसे तय होती है',kDaily:'रोज़ के हिसाब से (दिन × रेट)',kPiece:'काम के हिसाब से (नग/मीटर × रेट)',kMonthly:'फिक्स महीने की सैलरी',
-rateD:'एक दिन का रेट ₹',rateP:'एक नग / यूनिट का रेट ₹',rateM:'महीने की सैलरी ₹',wUnit:'यूनिट का नाम (जैसे नग, मीटर)',wTitleNew:'नया कर्मचारी',wTitleEdit:'कर्मचारी',close:'बंद करें',
+rateD:'रोज़ का आम रेट ₹',rateP:'एक नग / यूनिट का आम रेट ₹',rateM:'महीने की सैलरी ₹',wUnit:'यूनिट का नाम (जैसे नग, मीटर)',wTitleNew:'नया कर्मचारी',wTitleEdit:'कर्मचारी',close:'बंद करें',
 workAdd:'हाज़िरी / काम जोड़ें',fullDay:'पूरा दिन (1)',halfDay:'आधा दिन (0.5)',qtyD:'कितने दिन',qtyP:'कितना काम',worked:'काम',days:'दिन',earned:'कमाई',payNow:'बाकी सैलरी दें',forMonth:'किस महीने की सैलरी',excess:'ज़्यादा दी',
 errName:'नाम डालें।',errRate:'रेट डालें।',errQty:'दिन / काम की मात्रा डालें।',noLog:'इस महीने कोई हाज़िरी या काम दर्ज नहीं।',delW:'कर्मचारी हटाएँ',delWsure:'पक्का? हाज़िरी का रिकॉर्ड भी हट जाएगा',monthOf:'महीना',fixed:'फिक्स',
 wNote:'कर्मचारी पर टैप करके उसकी हाज़िरी/काम लिखें, रेट बदलें या उसे हटाएँ। ऊपर महीने की सूची से पिछले महीने का हिसाब देखें।'});
 Object.assign(T.en,{wAddBtn:'+ Add worker',wAdd:'+ Add',wKind:'How is pay decided',kDaily:'Per day (days × rate)',kPiece:'Per piece / metre (work × rate)',kMonthly:'Fixed monthly salary',
-rateD:'Rate per day ₹',rateP:'Rate per piece / unit ₹',rateM:'Monthly salary ₹',wUnit:'Unit name (e.g. pcs, metres)',wTitleNew:'New worker',wTitleEdit:'Worker',close:'Close',
+rateD:'Usual rate per day ₹',rateP:'Usual rate per piece / unit ₹',rateM:'Monthly salary ₹',wUnit:'Unit name (e.g. pcs, metres)',wTitleNew:'New worker',wTitleEdit:'Worker',close:'Close',
 workAdd:'Add attendance / work',fullDay:'Full day (1)',halfDay:'Half day (0.5)',qtyD:'How many days',qtyP:'How much work',worked:'Work',days:'days',earned:'Earned',payNow:'Pay balance salary',forMonth:'Salary for month',excess:'Overpaid',
 errName:'Enter a name.',errRate:'Enter the rate.',errQty:'Enter days / quantity.',noLog:'No attendance or work this month.',delW:'Delete worker',delWsure:'Sure? Attendance records will be deleted too',monthOf:'Month',fixed:'Fixed',
 wNote:'Tap a worker to add attendance/work, change the rate or delete. Use the month list at the top to see last month.'});
@@ -375,7 +376,7 @@ errParty:'नाम डालें।',errJQty:'मात्रा डाले
 jLot:'लॉट / चिट नंबर',jReady:'तैयार हुआ',noLotL:'बिना लॉट',lotT:'लॉट',sCame:'आया',sReady:'तैयार',sSent:'भेजा',sPaid:'पैसा',lotOpen:'बाकी है',lotDone:'पूरा हो गया',madeMonth:'इस महीने बनाया',noMade:'इस महीने किसी का माल नहीं बना।',fixedBtn:'फिक्स खर्च',fixTitle:'हर महीने के फिक्स खर्च',fixNote:'यहाँ लिखा खर्च हर महीने अपनी तारीख को अपने आप खाते में चढ़ जाएगा। रकम बदल जाए तो एंट्री पर टैप करके बदल दें।',fixName:'खर्च का नाम (जैसे दुकान का किराया)',fixExp:'खर्च',fixSal:'कर्मचारी की सैलरी',fixDay:'हर महीने की तारीख',fixOn:'चालू',fixOff:'बंद',fixNew:'नया',fixNewT:'नया फिक्स खर्च',fixEditT:'बदलें',noFix:'अभी कोई फिक्स खर्च नहीं।',fixEvery:'हर महीने की',fixDone:'इस महीने चढ़ चुका',errWorkerSel:'कर्मचारी चुनें।',jWho:'यह किसका काम है',kar:'कारीगर',vya:'व्यापारी',jKarB:'कारीगर को काम दिया',jVyaB:'व्यापारी से काम लिया',vIn:'व्यापारी से माल आया',vOut:'काम करके माल भेजा',vPay:'मज़दूरी मिली',jHold:'हमारे पास बाकी माल',jGet:'मज़दूरी लेनी है',jRateV:'काम का रेट (प्रति यूनिट) ₹',cameToday:'आज आया माल',wentToday:'आज भेजा माल',from:'से',to:'तक',repFor:'की रिपोर्ट',noRep:'इस समय में कोई एंट्री नहीं।',catWise:'कैटेगरी के हिसाब से',lastLot:'आखिरी लॉट',
 dayBtn:'आज की हाज़िरी लगाएँ',dayTitle:'हाज़िरी',daySave:'सबकी हाज़िरी सेव करें',fullB:'पूरा दिन',halfB:'आधा दिन',onB:'हाज़िर',offB:'छुट्टी',
 noteS:'आज क्या काम किया',addPhoto:'फोटो',delPhoto:'फोटो हटाएँ',joined:'काम शुरू किया',jobW:'क्या काम करता है',phoneW:'मोबाइल',
-daysOn:'काम किया',daysOff:'नहीं आया',offDay:'छुट्टी',notCame:'आज नहीं आया',savedAll:'सबकी हाज़िरी सेव हो गई',todayIs:'आज',notWritten:'कुछ नहीं लिखा',errPhoto:'फोटो सेव नहीं हुई, छोटी फोटो चुनें।',sinceJoin:'से काम पर'});
+rateThis:'इस काम का रेट ₹ (हर बार बदल सकते हो)',rateMix:'रेट अलग-अलग',rateAt:'रेट',daysOn:'काम किया',daysOff:'नहीं आया',offDay:'छुट्टी',notCame:'आज नहीं आया',savedAll:'सबकी हाज़िरी सेव हो गई',todayIs:'आज',notWritten:'कुछ नहीं लिखा',errPhoto:'फोटो सेव नहीं हुई, छोटी फोटो चुनें।',sinceJoin:'से काम पर'});
 Object.assign(T.en,{credSale:'Sold on credit',credBuy:'Bought on credit',profit:'Profit',noCat:'No category',dueL2:'Money received or paid',tCash:'Cash in hand',tBank:'Bank / online',tabP:'Parties (credit)',tabJ:'Job work',report:'Report',
 pSearch:'Search party…',pNote:'Only people with credit marked on an entry appear here. Tap a party for the full account and to add "money received / paid".',
 dueL:'How much of this is on credit',dueAll:'All on credit',dueHelp:'Leave 0 if the money was fully received or paid.',
@@ -389,7 +390,7 @@ errParty:'Enter a name.',errJQty:'Enter the quantity.',errJAmt:'Enter the amount
 jLot:'Lot / chit number',jReady:'Finished',noLotL:'No lot',lotT:'Lot',sCame:'In',sReady:'Finished',sSent:'Sent',sPaid:'Money',lotOpen:'Still open',lotDone:'Completed',madeMonth:'Made this month',noMade:'Nothing made this month.',fixedBtn:'Fixed costs',fixTitle:'Fixed monthly costs',fixNote:'Anything listed here is written into the khata by itself every month, on its date. If the amount differs, tap the entry and change it.',fixName:'Name (e.g. shop rent)',fixExp:'Expense',fixSal:'Worker salary',fixDay:'Day of the month',fixOn:'On',fixOff:'Off',fixNew:'New',fixNewT:'New fixed cost',fixEditT:'Edit',noFix:'No fixed costs yet.',fixEvery:'every month on the',fixDone:'already written this month',errWorkerSel:'Pick a worker.',jWho:'Whose work is this',kar:'Worker',vya:'Trader',jKarB:'We gave work out',jVyaB:'We took work in',vIn:'Material in from trader',vOut:'Finished work sent',vPay:'Wages received',jHold:'Still with us',jGet:'Wages to receive',jRateV:'Job work rate (per unit) ₹',cameToday:'Came in today',wentToday:'Sent out today',from:'From',to:'To',repFor:'report',noRep:'No entries in this period.',catWise:'By category',lastLot:'Last lot',
 dayBtn:"Mark today's attendance",dayTitle:'Attendance',daySave:'Save everyone',fullB:'Full day',halfB:'Half day',onB:'Present',offB:'Off',
 noteS:'What work today',addPhoto:'Photo',delPhoto:'Remove photo',joined:'Started on',jobW:'What work they do',phoneW:'Mobile',
-daysOn:'Days worked',daysOff:'Absent',offDay:'Off',notCame:'did not come',savedAll:'Attendance saved',todayIs:'Today',notWritten:'nothing yet',errPhoto:'Photo not saved, pick a smaller one.',sinceJoin:'working since'});
+rateThis:'Rate for this work ₹ (can change every time)',rateMix:'rates vary',rateAt:'rate',daysOn:'Days worked',daysOff:'Absent',offDay:'Off',notCame:'did not come',savedAll:'Attendance saved',todayIs:'Today',notWritten:'nothing yet',errPhoto:'Photo not saved, pick a smaller one.',sinceJoin:'working since'});
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -499,9 +500,11 @@ const all=openDays(m);return{on:mine.size,off:all.filter(d=>!mine.has(d)).length
 const todayRow=wid=>work.find(x=>x.wid===wid&&String(x.date).slice(0,10)===today());
 const dayWord=(r,w)=>!r||!(+r.qty>0)?'':(w&&w.kind==='piece'?(+r.qty)+' '+(w.unit||''):(+r.qty===0.5?t('halfB'):t('fullB')));
 const wm=()=>month==='all'?today().slice(0,7):month;
+const rowRate=(x,w)=>(+x.rate||0)>0?(+x.rate||0):(+(w&&w.rate)||0);
 function wCalc(w,m){m=m||wm();
-const qty=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)).reduce((a,x)=>a+(+x.qty||0),0);
-const earned=w.kind==='monthly'?(+w.rate||0):qty*(+w.rate||0);
+const rows=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m));
+const qty=rows.reduce((a,x)=>a+(+x.qty||0),0);
+const earned=w.kind==='monthly'?(+w.rate||0):rows.reduce((a,x)=>a+(+x.qty||0)*rowRate(x,w),0);
 const paid=entries.filter(e=>e.type==='salary'&&e.worker===w.name&&String(e.forMonth||e.date).startsWith(m)).reduce((a,e)=>a+(+e.amount||0),0);
 return{qty:qty,earned:earned,paid:paid,left:earned-paid}}
 const kindLine=w=>w.kind==='monthly'?`${t('fixed')} ${inr(w.rate)}`:w.kind==='piece'?`${inr(w.rate)} / ${w.unit||'unit'}`:`${inr(w.rate)} / ${t('days').replace(/s$/,'')}`;
@@ -511,10 +514,10 @@ $('fWorker').innerHTML=workers.length?workers.map(w=>`<option>${esc(w.name)}</op
 if(cur)$('fWorker').value=cur;
 $('wList').innerHTML=workers.length?workers.map(w=>{
 const c=wCalc(w);
-const work_=w.kind==='monthly'?'':` · ${c.qty} ${w.kind==='piece'?(w.unit||''):t('days')}`;
+const work_=w.kind==='monthly'?`${t('fixed')} ${inr(w.rate)}`:`${c.qty} ${w.kind==='piece'?(w.unit||''):t('days')}`;
 const right=c.earned===0&&c.paid===0?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
 const td=dayWord(todayRow(w.id),w),dc=dayCount(w.id,wm());
-const sub=[td?t('todayIs')+': '+td:'',w.job||'',esc(kindLine(w))+work_,t('daysOn')+' '+dc.on+(dc.off?' · '+t('daysOff')+' '+dc.off:'')].filter(Boolean).join(' · ');
+const sub=[td?t('todayIs')+': '+td:'',w.job||'',work_,t('daysOn')+' '+dc.on+(dc.off?' · '+t('daysOff')+' '+dc.off:'')].filter(Boolean).join(' · ');
 return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(sub)}</div></div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
 }
 function renderCheques(){
@@ -827,25 +830,29 @@ const p=wPhoto!==undefined?wPhoto:(w?pRead(w.id):'');
 $('wAv').innerHTML=p?`<img src="${esc(p)}" alt="">`:esc(String($('wfName').value||'?').slice(0,1));
 $('wDrop').hidden=!p}
 function kindUi(){const k=$('wfKind').value;$('wfRateL').textContent=t(kRateKey[k]);$('gUnit').hidden=k!=='piece';
-$('wlQtyL').textContent=t(k==='piece'?'qtyP':'qtyD');$('wQk').hidden=k!=='daily';}
+$('wlQtyL').textContent=t(k==='piece'?'qtyP':'qtyD');$('wQk').hidden=k!=='daily';$('gWlRate').hidden=k==='monthly';}
+function lastRate(w){const r=work.filter(x=>x.wid===w.id&&(+x.qty||0)>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+return r?rowRate(r,w):(+w.rate||0)}
 function openW(w){wId=w?w.id:null;wPhoto=undefined;$('wTitle').textContent=w?t('wTitleEdit'):t('wTitleNew');$('wErr').textContent='';
 $('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';
 $('wfJoin').value=w&&w.joined?w.joined:(w?'':today());$('wfJob').value=w&&w.job?w.job:'';$('wfPhone').value=w&&w.phone?w.phone:'';
-$('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';$('wlNote').value='';
+$('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';$('wlNote').value='';$('wlRate').value=w?(lastRate(w)||''):'';
 wAvDraw();kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
+function rateNote(w,m){const rs=[...new Set(work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)&&(+x.qty||0)>0).map(x=>rowRate(x,w)))];
+return rs.length===1?'× '+inr(rs[0]):rs.length>1?'('+t('rateMix')+')':'';}
 function renderWSheet(){if(!wId)return;const w=workers.find(x=>x.id===wId);if(!w){$('wSheet').hidden=true;return}
 const m=wm(),c=wCalc(w,m),unit=w.kind==='piece'?(w.unit||''):t('days'),mm=t('months')[+m.slice(5)-1]+' '+m.slice(0,4);
 wAvDraw();
 $('wMonthT').textContent=t('monthOf')+': '+mm;
 const dc=dayCount(w.id,m);
 $('wSum').innerHTML=`${t('daysOn')}: <b class="num">${dc.on}</b> · ${t('daysOff')}: <b class="num">${dc.off}</b><br>`
-+(w.kind==='monthly'?'':`${t('worked')}: <b class="num">${c.qty} ${esc(unit)}</b> × ${inr(w.rate)}<br>`)
++(w.kind==='monthly'?'':`${t('worked')}: <b class="num">${c.qty} ${esc(unit)}</b> ${rateNote(w,m)}<br>`)
 +`${t('earned')}: <b class="num">${inr(c.earned)}</b> · ${t('paid')}: <b class="num">${inr(c.paid)}</b><br>${c.left<0?t('excess'):t('left')}: <b class="num">${inr(Math.abs(c.left))}</b>`
 +(w.joined?`<br>${esc(String(w.joined).split('-').reverse().join('-'))} ${t('sinceJoin')}`:'');
 $('wPay').textContent=t('payNow')+(c.left>0?' ('+inr(c.left)+')':'');$('wPay').hidden=false;
 const rows=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 $('wLog').innerHTML=rows.length?rows.map(x=>{
-const what=x.off?`<b class="give">${t('offDay')}</b>`:`<b class="num">${x.qty} ${esc(unit)}</b>`;
+const what=x.off?`<b class="give">${t('offDay')}</b>`:`<b class="num">${x.qty} ${esc(unit)}</b> × ${inr(rowRate(x,w))} = <b class="num">${inr((+x.qty||0)*rowRate(x,w))}</b>`;
 return `<div class="lrow"><span>${esc(String(x.date).split('-').reverse().join('-'))} · ${what}${x.note?' · '+esc(x.note):''}</span><button type="button" data-d="${esc(x.id)}">${t('del')}</button></div>`}).join(''):`<div class="empty">${t('noLog')}</div>`}
 $('wAdd').addEventListener('click',()=>openW(null));
 function openDay(){$('dDate').value=today();$('dErr').textContent='';$('dSheet').hidden=false;renderDay()}
@@ -855,12 +862,14 @@ if(!workers.length){$('dList').innerHTML=`<div class="empty">${t('noW')}</div>`;
 $('dList').innerHTML=workers.map(w=>{
 const r=work.find(x=>x.wid===w.id&&String(x.date).slice(0,10)===d);
 const q=r&&(+r.qty||0)>0?String(r.qty):'';
+const rr=r&&(+r.rate||0)>0?String(+r.rate):String(lastRate(w)||'');
 const unit=w.kind==='piece'?(w.unit||''):t('days');
 const quick=w.kind==='daily'?`<div class="seg3"><button type="button" data-q="1">${t('fullB')}</button><button type="button" data-q="0.5">${t('halfB')}</button></div>`:'';
 return `<div class="box drow" data-w="${esc(w.id)}">
 <div class="dhead">${avatar(w,'av')}<b>${esc(w.name)}</b><span class="s dtag" style="margin-left:auto">${q?'':t('notCame')}</span></div>
 ${quick}
 <input class="dq" type="number" inputmode="decimal" min="0" step="any" value="${esc(q)}" placeholder="${esc(w.kind==='piece'?t('qtyP')+' ('+unit+')':t('qtyD'))}">
+${w.kind==='monthly'?'':`<input class="dr" type="number" inputmode="decimal" min="0" step="any" value="${esc(rr)}" placeholder="${t('rateThis')}">`}
 <input class="dn" value="${esc(r&&r.note?r.note:'')}" placeholder="${t('noteS')}">
 </div>`}).join('');
 dTags()}
@@ -879,7 +888,8 @@ $('dList').addEventListener('input',ev=>{if(ev.target.classList.contains('dq'))d
 $('dSave').addEventListener('click',async()=>{
 if(busy)return;const d=$('dDate').value||today();
 const rows=[...document.querySelectorAll('#dList .drow')].map(el=>({wid:el.dataset.w,date:d,
-qty:parseFloat(el.querySelector('.dq').value)||0,note:el.querySelector('.dn').value.trim(),off:''}));
+qty:parseFloat(el.querySelector('.dq').value)||0,rate:el.querySelector('.dr')?parseFloat(el.querySelector('.dr').value)||0:0,
+note:el.querySelector('.dn').value.trim(),off:''}));
 busy=true;$('dErr').textContent='';
 try{const r=await call('saveDay',rows);busy=false;take(r);toast(t('savedAll'))}
 catch(err){$('dErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
@@ -917,7 +927,7 @@ if(busy)return;$('wErr').textContent='';busy=true;
 const date=$('wlDate').value||today();
 const prev=work.find(x=>x.wid===wId&&String(x.date).slice(0,10)===date);
 try{const d=await call('saveWork',{id:(prev&&prev.id)||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),
-wid:wId,date:date,qty:off?0:q,off:off?'yes':'',note:$('wlNote').value.trim()});
+wid:wId,date:date,qty:off?0:q,rate:parseFloat($('wlRate').value)||0,off:off?'yes':'',note:$('wlNote').value.trim()});
 busy=false;$('wlQty').value='';$('wlNote').value='';take(d);toast(t('saved'))}
 catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}}
 $('wlAdd').addEventListener('click',()=>wlSave(false));
