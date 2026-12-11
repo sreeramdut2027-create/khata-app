@@ -68,6 +68,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .box{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}.box b{font-size:18px}
 .qk{display:flex;gap:8px;margin:6px 0}.qk button{flex:1}.lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
 .lrow button{border:1px solid var(--out);color:var(--out);background:none;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;background:var(--rule);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;margin:0 auto}
+.av img,.avb img{width:100%;height:100%;object-fit:cover}
+.avb{width:92px;height:92px;border-radius:50%;background:var(--rule);margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;overflow:hidden;cursor:pointer}
+.drow{padding:10px 12px}
+.dhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:17px}
+.seg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;margin-bottom:6px}
+.seg3 button{border:1px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;font-weight:600;cursor:pointer}
+.seg3 button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.seg3 button[aria-pressed=true][data-s=off]{background:var(--out);border-color:var(--out)}
+.dq,.dn{width:100%;border:1px solid var(--rule);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:15px;min-height:42px;margin-top:6px}
 .login{align-items:center;background:var(--red);z-index:8}.login .form{border-radius:18px;margin:16px}.aseg{grid-template-columns:1fr 1fr}
 </style>
 <meta name="theme-color" content="#9b1c22">
@@ -122,7 +132,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <p class="note" data-k="jNote"></p>
 </section>
 <section id="vWorkers" hidden>
-<div class="bar"><button class="pri addw" id="wAdd" data-k="wAddBtn"></button></div>
+<div class="bar"><button class="pri addw" id="dayBtn" data-k="dayBtn"></button><button class="ghost addw" id="wAdd" data-k="wAddBtn"></button></div>
 <div class="ledger" id="wList"></div>
 <p class="note" data-k="wNote"></p>
 </section>
@@ -167,10 +177,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="sheet" id="wSheet" hidden>
 <div class="form f" id="wForm">
 <h2 id="wTitle"></h2>
+<div style="text-align:center"><div class="avb" id="wAv"></div>
+<button class="mini" type="button" id="wPick" data-k="addPhoto"></button>
+<button class="mini" type="button" id="wDrop" data-k="delPhoto"></button>
+<input id="wFile" type="file" accept="image/*" hidden></div>
 <label for="wfName" data-k="wName"></label><input id="wfName">
 <label for="wfKind" data-k="wKind"></label><select id="wfKind"></select>
 <div class="two"><div><label for="wfRate" id="wfRateL"></label><input id="wfRate" type="number" inputmode="decimal" min="0" step="any"></div>
 <div id="gUnit"><label for="wfUnit" data-k="wUnit"></label><input id="wfUnit"></div></div>
+<div class="two"><div><label for="wfJoin" data-k="joined"></label><input id="wfJoin" type="date"></div>
+<div><label for="wfPhone" data-k="phoneW"></label><input id="wfPhone" type="tel" inputmode="numeric"></div></div>
+<label for="wfJob" data-k="jobW"></label><input id="wfJob">
 <div class="err" id="wErr"></div>
 <div class="acts"><button class="pri" type="button" id="wfSave" data-k="save"></button><button class="del" type="button" id="wfDel" hidden></button><button class="ghost" type="button" id="wfCancel" data-k="close"></button></div>
 <div id="wWork" hidden>
@@ -181,10 +198,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <hr class="hr">
 <h3 style="margin:0 0 6px" data-k="workAdd"></h3>
 <div class="two"><div><label for="wlDate" data-k="date"></label><input id="wlDate" type="date"></div><div><label for="wlQty" id="wlQtyL"></label><input id="wlQty" type="number" inputmode="decimal" min="0" step="any"></div></div>
+<label for="wlNote" data-k="noteS"></label><input id="wlNote">
 <div class="qk" id="wQk"><button type="button" class="ghost" data-q="1" data-k="fullDay"></button><button type="button" class="ghost" data-q="0.5" data-k="halfDay"></button></div>
-<button class="pri" type="button" id="wlAdd" data-k="wAdd" style="width:100%"></button>
+<button class="pri" type="button" id="wlAdd" data-k="wAdd" style="width:100%;margin-top:6px"></button>
 <div id="wLog" style="margin-top:8px"></div>
 </div>
+</div>
+</div>
+<div class="sheet" id="dSheet" hidden>
+<div class="form f" id="dForm">
+<h2 data-k="dayTitle"></h2>
+<label for="dDate" data-k="date"></label><input id="dDate" type="date">
+<div id="dList" style="margin-top:10px"></div>
+<div class="err" id="dErr"></div>
+<div class="acts"><button class="pri" type="button" id="dSave" data-k="daySave"></button><button class="ghost" type="button" id="dClose" data-k="close"></button></div>
 </div>
 </div>
 <div class="sheet" id="pSheet" hidden>
@@ -345,7 +372,10 @@ jAddBtn:'+ नई जॉब वर्क एंट्री',jNote:'नया �
 jParty:'कारीगर / कंपनी का नाम',jItem:'माल / काम',jQty:'कितना',jUnit:'यूनिट (मीटर, नग, किलो)',jRate:'रेट प्रति यूनिट ₹',jAmt:'मज़दूरी ₹',jAddLine:'+ जोड़ें',
 jOut:'माल भेजा',jIn:'माल आया',jPay:'मज़दूरी दी',jSent:'भेजा',jBack:'आया',jPend:'बाकी माल',jEarn:'मज़दूरी बनी',jPaid:'मज़दूरी दी',jLeft:'मज़दूरी बाकी',noJ:'अभी कोई जॉब वर्क दर्ज नहीं।',noJL:'इस कारीगर की कोई एंट्री नहीं।',
 errParty:'नाम डालें।',errJQty:'मात्रा डालें।',errJAmt:'रकम डालें।',
-jLot:'लॉट / चिट नंबर',jReady:'तैयार हुआ',noLotL:'बिना लॉट',lotT:'लॉट',sCame:'आया',sReady:'तैयार',sSent:'भेजा',sPaid:'पैसा',lotOpen:'बाकी है',lotDone:'पूरा हो गया',madeMonth:'इस महीने बनाया',noMade:'इस महीने किसी का माल नहीं बना।',fixedBtn:'फिक्स खर्च',fixTitle:'हर महीने के फिक्स खर्च',fixNote:'यहाँ लिखा खर्च हर महीने अपनी तारीख को अपने आप खाते में चढ़ जाएगा। रकम बदल जाए तो एंट्री पर टैप करके बदल दें।',fixName:'खर्च का नाम (जैसे दुकान का किराया)',fixExp:'खर्च',fixSal:'कर्मचारी की सैलरी',fixDay:'हर महीने की तारीख',fixOn:'चालू',fixOff:'बंद',fixNew:'नया',fixNewT:'नया फिक्स खर्च',fixEditT:'बदलें',noFix:'अभी कोई फिक्स खर्च नहीं।',fixEvery:'हर महीने की',fixDone:'इस महीने चढ़ चुका',errWorkerSel:'कर्मचारी चुनें।',jWho:'यह किसका काम है',kar:'कारीगर',vya:'व्यापारी',jKarB:'कारीगर को काम दिया',jVyaB:'व्यापारी से काम लिया',vIn:'व्यापारी से माल आया',vOut:'काम करके माल भेजा',vPay:'मज़दूरी मिली',jHold:'हमारे पास बाकी माल',jGet:'मज़दूरी लेनी है',jRateV:'काम का रेट (प्रति यूनिट) ₹',cameToday:'आज आया माल',wentToday:'आज भेजा माल',from:'से',to:'तक',repFor:'की रिपोर्ट',noRep:'इस समय में कोई एंट्री नहीं।',catWise:'कैटेगरी के हिसाब से',lastLot:'आखिरी लॉट'});
+jLot:'लॉट / चिट नंबर',jReady:'तैयार हुआ',noLotL:'बिना लॉट',lotT:'लॉट',sCame:'आया',sReady:'तैयार',sSent:'भेजा',sPaid:'पैसा',lotOpen:'बाकी है',lotDone:'पूरा हो गया',madeMonth:'इस महीने बनाया',noMade:'इस महीने किसी का माल नहीं बना।',fixedBtn:'फिक्स खर्च',fixTitle:'हर महीने के फिक्स खर्च',fixNote:'यहाँ लिखा खर्च हर महीने अपनी तारीख को अपने आप खाते में चढ़ जाएगा। रकम बदल जाए तो एंट्री पर टैप करके बदल दें।',fixName:'खर्च का नाम (जैसे दुकान का किराया)',fixExp:'खर्च',fixSal:'कर्मचारी की सैलरी',fixDay:'हर महीने की तारीख',fixOn:'चालू',fixOff:'बंद',fixNew:'नया',fixNewT:'नया फिक्स खर्च',fixEditT:'बदलें',noFix:'अभी कोई फिक्स खर्च नहीं।',fixEvery:'हर महीने की',fixDone:'इस महीने चढ़ चुका',errWorkerSel:'कर्मचारी चुनें।',jWho:'यह किसका काम है',kar:'कारीगर',vya:'व्यापारी',jKarB:'कारीगर को काम दिया',jVyaB:'व्यापारी से काम लिया',vIn:'व्यापारी से माल आया',vOut:'काम करके माल भेजा',vPay:'मज़दूरी मिली',jHold:'हमारे पास बाकी माल',jGet:'मज़दूरी लेनी है',jRateV:'काम का रेट (प्रति यूनिट) ₹',cameToday:'आज आया माल',wentToday:'आज भेजा माल',from:'से',to:'तक',repFor:'की रिपोर्ट',noRep:'इस समय में कोई एंट्री नहीं।',catWise:'कैटेगरी के हिसाब से',lastLot:'आखिरी लॉट',
+dayBtn:'आज की हाज़िरी लगाएँ',dayTitle:'हाज़िरी',daySave:'सबकी हाज़िरी सेव करें',fullB:'पूरा दिन',halfB:'आधा दिन',onB:'हाज़िर',offB:'छुट्टी',
+noteS:'आज क्या काम किया',addPhoto:'फोटो',delPhoto:'फोटो हटाएँ',joined:'काम शुरू किया',jobW:'क्या काम करता है',phoneW:'मोबाइल',
+daysOn:'काम किया',daysOff:'नहीं आया',offDay:'छुट्टी',notCame:'आज नहीं आया',savedAll:'सबकी हाज़िरी सेव हो गई',todayIs:'आज',notWritten:'कुछ नहीं लिखा',errPhoto:'फोटो सेव नहीं हुई, छोटी फोटो चुनें।',sinceJoin:'से काम पर'});
 Object.assign(T.en,{credSale:'Sold on credit',credBuy:'Bought on credit',profit:'Profit',noCat:'No category',dueL2:'Money received or paid',tCash:'Cash in hand',tBank:'Bank / online',tabP:'Parties (credit)',tabJ:'Job work',report:'Report',
 pSearch:'Search party…',pNote:'Only people with credit marked on an entry appear here. Tap a party for the full account and to add "money received / paid".',
 dueL:'How much of this is on credit',dueAll:'All on credit',dueHelp:'Leave 0 if the money was fully received or paid.',
@@ -356,7 +386,10 @@ jAddBtn:'+ New job work entry',jNote:'When adding a new name, pick whether you g
 jParty:'Worker / company name',jItem:'Material / work',jQty:'How much',jUnit:'Unit (metres, pcs, kg)',jRate:'Rate per unit ₹',jAmt:'Wages ₹',jAddLine:'+ Add',
 jOut:'Material sent',jIn:'Material back',jPay:'Wages paid',jSent:'Sent',jBack:'Back',jPend:'Still out',jEarn:'Wages earned',jPaid:'Wages paid',jLeft:'Wages due',noJ:'No job work recorded yet.',noJL:'No entries for this worker.',
 errParty:'Enter a name.',errJQty:'Enter the quantity.',errJAmt:'Enter the amount.',
-jLot:'Lot / chit number',jReady:'Finished',noLotL:'No lot',lotT:'Lot',sCame:'In',sReady:'Finished',sSent:'Sent',sPaid:'Money',lotOpen:'Still open',lotDone:'Completed',madeMonth:'Made this month',noMade:'Nothing made this month.',fixedBtn:'Fixed costs',fixTitle:'Fixed monthly costs',fixNote:'Anything listed here is written into the khata by itself every month, on its date. If the amount differs, tap the entry and change it.',fixName:'Name (e.g. shop rent)',fixExp:'Expense',fixSal:'Worker salary',fixDay:'Day of the month',fixOn:'On',fixOff:'Off',fixNew:'New',fixNewT:'New fixed cost',fixEditT:'Edit',noFix:'No fixed costs yet.',fixEvery:'every month on the',fixDone:'already written this month',errWorkerSel:'Pick a worker.',jWho:'Whose work is this',kar:'Worker',vya:'Trader',jKarB:'We gave work out',jVyaB:'We took work in',vIn:'Material in from trader',vOut:'Finished work sent',vPay:'Wages received',jHold:'Still with us',jGet:'Wages to receive',jRateV:'Job work rate (per unit) ₹',cameToday:'Came in today',wentToday:'Sent out today',from:'From',to:'To',repFor:'report',noRep:'No entries in this period.',catWise:'By category',lastLot:'Last lot'});
+jLot:'Lot / chit number',jReady:'Finished',noLotL:'No lot',lotT:'Lot',sCame:'In',sReady:'Finished',sSent:'Sent',sPaid:'Money',lotOpen:'Still open',lotDone:'Completed',madeMonth:'Made this month',noMade:'Nothing made this month.',fixedBtn:'Fixed costs',fixTitle:'Fixed monthly costs',fixNote:'Anything listed here is written into the khata by itself every month, on its date. If the amount differs, tap the entry and change it.',fixName:'Name (e.g. shop rent)',fixExp:'Expense',fixSal:'Worker salary',fixDay:'Day of the month',fixOn:'On',fixOff:'Off',fixNew:'New',fixNewT:'New fixed cost',fixEditT:'Edit',noFix:'No fixed costs yet.',fixEvery:'every month on the',fixDone:'already written this month',errWorkerSel:'Pick a worker.',jWho:'Whose work is this',kar:'Worker',vya:'Trader',jKarB:'We gave work out',jVyaB:'We took work in',vIn:'Material in from trader',vOut:'Finished work sent',vPay:'Wages received',jHold:'Still with us',jGet:'Wages to receive',jRateV:'Job work rate (per unit) ₹',cameToday:'Came in today',wentToday:'Sent out today',from:'From',to:'To',repFor:'report',noRep:'No entries in this period.',catWise:'By category',lastLot:'Last lot',
+dayBtn:"Mark today's attendance",dayTitle:'Attendance',daySave:'Save everyone',fullB:'Full day',halfB:'Half day',onB:'Present',offB:'Off',
+noteS:'What work today',addPhoto:'Photo',delPhoto:'Remove photo',joined:'Started on',jobW:'What work they do',phoneW:'Mobile',
+daysOn:'Days worked',daysOff:'Absent',offDay:'Off',notCame:'did not come',savedAll:'Attendance saved',todayIs:'Today',notWritten:'nothing yet',errPhoto:'Photo not saved, pick a smaller one.',sinceJoin:'working since'});
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -435,6 +468,36 @@ const chip=e.type==='cheque'?`<span class="chip ${e.status==='pending'?'pend':e.
 const cls=isIn(e)?'in':'out';
 return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
 }
+// a worker's photo travels once and then lives in the phone's own storage
+const photos={};
+function pRead(id){if(photos[id]!==undefined)return photos[id];
+try{const c=JSON.parse(localStorage.getItem('wp-'+id)||'null');if(c){photos[id]=c.d||'';return photos[id]}}catch(_){}
+return ''}
+function pFresh(w){try{const c=JSON.parse(localStorage.getItem('wp-'+w.id)||'null');return !!c&&c.v===w.pv}catch(_){return false}}
+let pBusy=false;
+async function loadPhotos(){
+if(pBusy)return;const need=workers.filter(w=>w.pv&&!pFresh(w));if(!need.length)return;
+pBusy=true;
+try{for(const w of need){try{const r=await call('getPhoto',w.id);photos[w.id]=r.photo||'';
+try{localStorage.setItem('wp-'+w.id,JSON.stringify({v:w.pv,d:r.photo||''}))}catch(_){}}catch(_){}}
+render()}finally{pBusy=false}}
+const avatar=(w,cls)=>{const p=pRead(w.id);
+return `<div class="${cls}">${p?`<img src="${esc(p)}" alt="">`:esc(String(w.name||'?').slice(0,1))}</div>`};
+// shrink a picked photo right on the phone so it stays small
+function shrink(file,max,q){return new Promise((res,rej)=>{const fr=new FileReader();
+fr.onerror=()=>rej(new Error('read'));
+fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('img'));
+im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height));
+const cw=Math.max(1,Math.round(im.width*sc)),ch=Math.max(1,Math.round(im.height*sc));
+const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+cv.getContext('2d').drawImage(im,0,0,cw,ch);res(cv.toDataURL('image/jpeg',q))};
+im.src=fr.result};fr.readAsDataURL(file)})}
+const dayRows=(wid,m)=>work.filter(x=>x.wid===wid&&String(x.date).startsWith(m));
+const openDays=m=>[...new Set(work.filter(x=>String(x.date).startsWith(m)&&(+x.qty||0)>0).map(x=>String(x.date).slice(0,10)))];
+function dayCount(wid,m){const mine=new Set(dayRows(wid,m).filter(x=>(+x.qty||0)>0).map(x=>String(x.date).slice(0,10)));
+const all=openDays(m);return{on:mine.size,off:all.filter(d=>!mine.has(d)).length}}
+const todayRow=wid=>work.find(x=>x.wid===wid&&String(x.date).slice(0,10)===today());
+const dayWord=(r,w)=>!r||!(+r.qty>0)?'':(w&&w.kind==='piece'?(+r.qty)+' '+(w.unit||''):(+r.qty===0.5?t('halfB'):t('fullB')));
 const wm=()=>month==='all'?today().slice(0,7):month;
 function wCalc(w,m){m=m||wm();
 const qty=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)).reduce((a,x)=>a+(+x.qty||0),0);
@@ -450,7 +513,9 @@ $('wList').innerHTML=workers.length?workers.map(w=>{
 const c=wCalc(w);
 const work_=w.kind==='monthly'?'':` · ${c.qty} ${w.kind==='piece'?(w.unit||''):t('days')}`;
 const right=c.earned===0&&c.paid===0?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
-return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d"><b>${esc(String(w.name).slice(0,1))}</b></div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(kindLine(w))}${esc(work_)} · ${t('earned')} ${inr(c.earned)} · ${t('paid')} ${inr(c.paid)}</div></div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
+const td=dayWord(todayRow(w.id),w),dc=dayCount(w.id,wm());
+const sub=[td?t('todayIs')+': '+td:'',w.job||'',esc(kindLine(w))+work_,t('daysOn')+' '+dc.on+(dc.off?' · '+t('daysOff')+' '+dc.off:'')].filter(Boolean).join(' · ');
+return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(sub)}</div></div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
 }
 function renderCheques(){
 const o={pending:0,bounced:1,cleared:2};
@@ -697,8 +762,8 @@ const API='https://script.google.com/macros/s/AKfycbwrds3N3SK6O8wLUSxMXe2dHPVHOk
 function raw(fn,...a){if(API)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err);return j.data});
 return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)})}
 function call(fn,arg){return raw(fn,token,arg).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})}
-function take(d){entries=d.entries||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed()}
-async function refresh(){if(busy||!token)return;for(const x of ['sheet','wSheet','pSheet','jSheet','cSheet','rSheet','xSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
+function take(d){entries=d.entries||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;loadPhotos();if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('dSheet').hidden)renderDay();if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed()}
+async function refresh(){if(busy||!token)return;for(const x of ['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
 
 // ---------- form ----------
 function setType(x){curType=x;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.t===x);
@@ -755,32 +820,89 @@ $('seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)
 $('fab').addEventListener('click',()=>openForm(null));
 const openRow=ev=>{const r=ev.target.closest('.row[data-id]');if(r){const e=entries.find(x=>x.id===r.dataset.id);if(e)openForm(e)}};
 for(const id of ['list','cList']){$(id).addEventListener('click',openRow);$(id).addEventListener('keydown',ev=>{if(ev.key==='Enter')openRow(ev)})}
-let wId=null;
+let wId=null,wPhoto;
 const kRateKey={daily:'rateD',piece:'rateP',monthly:'rateM'};
+function wAvDraw(){const w=workers.find(x=>x.id===wId);
+const p=wPhoto!==undefined?wPhoto:(w?pRead(w.id):'');
+$('wAv').innerHTML=p?`<img src="${esc(p)}" alt="">`:esc(String($('wfName').value||'?').slice(0,1));
+$('wDrop').hidden=!p}
 function kindUi(){const k=$('wfKind').value;$('wfRateL').textContent=t(kRateKey[k]);$('gUnit').hidden=k!=='piece';
 $('wlQtyL').textContent=t(k==='piece'?'qtyP':'qtyD');$('wQk').hidden=k!=='daily';}
-function openW(w){wId=w?w.id:null;$('wTitle').textContent=w?t('wTitleEdit'):t('wTitleNew');$('wErr').textContent='';
+function openW(w){wId=w?w.id:null;wPhoto=undefined;$('wTitle').textContent=w?t('wTitleEdit'):t('wTitleNew');$('wErr').textContent='';
 $('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';
-$('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';
-kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
+$('wfJoin').value=w&&w.joined?w.joined:(w?'':today());$('wfJob').value=w&&w.job?w.job:'';$('wfPhone').value=w&&w.phone?w.phone:'';
+$('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';$('wlNote').value='';
+wAvDraw();kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
 function renderWSheet(){if(!wId)return;const w=workers.find(x=>x.id===wId);if(!w){$('wSheet').hidden=true;return}
 const m=wm(),c=wCalc(w,m),unit=w.kind==='piece'?(w.unit||''):t('days'),mm=t('months')[+m.slice(5)-1]+' '+m.slice(0,4);
+wAvDraw();
 $('wMonthT').textContent=t('monthOf')+': '+mm;
-$('wSum').innerHTML=(w.kind==='monthly'?'':`${t('worked')}: <b class="num">${c.qty} ${esc(unit)}</b> × ${inr(w.rate)}<br>`)+`${t('earned')}: <b class="num">${inr(c.earned)}</b> · ${t('paid')}: <b class="num">${inr(c.paid)}</b><br>${c.left<0?t('excess'):t('left')}: <b class="num">${inr(Math.abs(c.left))}</b>`;
+const dc=dayCount(w.id,m);
+$('wSum').innerHTML=`${t('daysOn')}: <b class="num">${dc.on}</b> · ${t('daysOff')}: <b class="num">${dc.off}</b><br>`
++(w.kind==='monthly'?'':`${t('worked')}: <b class="num">${c.qty} ${esc(unit)}</b> × ${inr(w.rate)}<br>`)
++`${t('earned')}: <b class="num">${inr(c.earned)}</b> · ${t('paid')}: <b class="num">${inr(c.paid)}</b><br>${c.left<0?t('excess'):t('left')}: <b class="num">${inr(Math.abs(c.left))}</b>`
++(w.joined?`<br>${esc(String(w.joined).split('-').reverse().join('-'))} ${t('sinceJoin')}`:'');
 $('wPay').textContent=t('payNow')+(c.left>0?' ('+inr(c.left)+')':'');$('wPay').hidden=false;
 const rows=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-$('wLog').innerHTML=rows.length?rows.map(x=>`<div class="lrow"><span>${esc(String(x.date).split('-').reverse().join('-'))} · <b class="num">${x.qty} ${esc(unit)}</b>${x.by&&users[x.by]?' · '+esc(users[x.by]):''}</span><button type="button" data-d="${esc(x.id)}">${t('del')}</button></div>`).join(''):`<div class="empty">${t('noLog')}</div>`}
+$('wLog').innerHTML=rows.length?rows.map(x=>{
+const what=x.off?`<b class="give">${t('offDay')}</b>`:`<b class="num">${x.qty} ${esc(unit)}</b>`;
+return `<div class="lrow"><span>${esc(String(x.date).split('-').reverse().join('-'))} · ${what}${x.note?' · '+esc(x.note):''}</span><button type="button" data-d="${esc(x.id)}">${t('del')}</button></div>`}).join(''):`<div class="empty">${t('noLog')}</div>`}
 $('wAdd').addEventListener('click',()=>openW(null));
+function openDay(){$('dDate').value=today();$('dErr').textContent='';$('dSheet').hidden=false;renderDay()}
+function renderDay(){
+const d=$('dDate').value||today();
+if(!workers.length){$('dList').innerHTML=`<div class="empty">${t('noW')}</div>`;return}
+$('dList').innerHTML=workers.map(w=>{
+const r=work.find(x=>x.wid===w.id&&String(x.date).slice(0,10)===d);
+const q=r&&(+r.qty||0)>0?String(r.qty):'';
+const unit=w.kind==='piece'?(w.unit||''):t('days');
+const quick=w.kind==='daily'?`<div class="seg3"><button type="button" data-q="1">${t('fullB')}</button><button type="button" data-q="0.5">${t('halfB')}</button></div>`:'';
+return `<div class="box drow" data-w="${esc(w.id)}">
+<div class="dhead">${avatar(w,'av')}<b>${esc(w.name)}</b><span class="s dtag" style="margin-left:auto">${q?'':t('notCame')}</span></div>
+${quick}
+<input class="dq" type="number" inputmode="decimal" min="0" step="any" value="${esc(q)}" placeholder="${esc(w.kind==='piece'?t('qtyP')+' ('+unit+')':t('qtyD'))}">
+<input class="dn" value="${esc(r&&r.note?r.note:'')}" placeholder="${t('noteS')}">
+</div>`}).join('');
+dTags()}
+function dTags(){for(const el of document.querySelectorAll('#dList .drow')){
+const v=parseFloat(el.querySelector('.dq').value)||0;
+el.querySelector('.dtag').textContent=v>0?'':t('notCame');
+for(const b of el.querySelectorAll('.seg3 button'))b.setAttribute('aria-pressed',String(parseFloat(b.dataset.q)===v))}}
+$('dayBtn').addEventListener('click',openDay);
+$('dClose').addEventListener('click',()=>{$('dSheet').hidden=true});
+$('dSheet').addEventListener('click',ev=>{if(ev.target.id==='dSheet')$('dSheet').hidden=true});
+$('dDate').addEventListener('change',renderDay);
+$('dList').addEventListener('click',ev=>{const b=ev.target.closest('.seg3 button');if(!b)return;
+const el=b.closest('.drow'),box=el.querySelector('.dq');
+box.value=String(parseFloat(box.value)||0)===b.dataset.q?'':b.dataset.q;dTags()});
+$('dList').addEventListener('input',ev=>{if(ev.target.classList.contains('dq'))dTags()});
+$('dSave').addEventListener('click',async()=>{
+if(busy)return;const d=$('dDate').value||today();
+const rows=[...document.querySelectorAll('#dList .drow')].map(el=>({wid:el.dataset.w,date:d,
+qty:parseFloat(el.querySelector('.dq').value)||0,note:el.querySelector('.dn').value.trim(),off:''}));
+busy=true;$('dErr').textContent='';
+try{const r=await call('saveDay',rows);busy=false;take(r);toast(t('savedAll'))}
+catch(err){$('dErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 $('wList').addEventListener('click',ev=>{const r=ev.target.closest('.row[data-w]');if(!r)return;const w=workers.find(x=>x.id===r.dataset.w);if(w)openW(w)});
 $('wList').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.click()});
 $('wfKind').addEventListener('change',kindUi);
+$('wfName').addEventListener('input',wAvDraw);
+$('wAv').addEventListener('click',()=>$('wFile').click());
+$('wPick').addEventListener('click',()=>$('wFile').click());
+$('wDrop').addEventListener('click',()=>{wPhoto='';wAvDraw()});
+$('wFile').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';
+if(!f)return;try{wPhoto=await shrink(f,170,0.6);wAvDraw()}catch(_){$('wErr').textContent=t('errPhoto')}});
 $('wfCancel').addEventListener('click',()=>{$('wSheet').hidden=true});
 $('wSheet').addEventListener('click',ev=>{if(ev.target.id==='wSheet')$('wSheet').hidden=true});
 $('wfSave').addEventListener('click',async()=>{
 const name=$('wfName').value.trim(),kind=$('wfKind').value,rate=parseFloat($('wfRate').value);
 if(!name){$('wErr').textContent=t('errName');return}if(!(rate>0)){$('wErr').textContent=t('errRate');return}if(busy)return;
-const w={id:wId||('w'+Date.now().toString(36)),name:name,kind:kind,rate:rate,unit:kind==='piece'?$('wfUnit').value.trim():''};
-busy=true;try{const d=await call('saveWorker',w);busy=false;take(d);toast(t('saved'));
+const w={id:wId||('w'+Date.now().toString(36)),name:name,kind:kind,rate:rate,unit:kind==='piece'?$('wfUnit').value.trim():'',
+joined:$('wfJoin').value||'',job:$('wfJob').value.trim(),phone:$('wfPhone').value.trim()};
+if(wPhoto!==undefined)w.photo=wPhoto;
+busy=true;try{const d=await call('saveWorker',w);busy=false;
+if(wPhoto!==undefined){photos[w.id]=wPhoto;try{localStorage.setItem('wp-'+w.id,JSON.stringify({v:wPhoto.length,d:wPhoto}))}catch(_){}wPhoto=undefined}
+take(d);toast(t('saved'));
 if(wId){renderWSheet()}else{$('wSheet').hidden=true}}
 catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 $('wfDel').addEventListener('click',async()=>{
@@ -788,10 +910,17 @@ if($('wfDel').dataset.sure!=='1'){$('wfDel').dataset.sure='1';$('wfDel').textCon
 if(busy)return;busy=true;try{const d=await call('deleteWorker',wId);busy=false;$('wSheet').hidden=true;take(d);toast(t('deleted'))}
 catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 $('wQk').addEventListener('click',ev=>{const b=ev.target.closest('button[data-q]');if(b)$('wlQty').value=b.dataset.q});
-$('wlAdd').addEventListener('click',async()=>{
-const q=parseFloat($('wlQty').value);if(!(q>0)){$('wErr').textContent=t('errQty');return}if(busy)return;$('wErr').textContent='';
-busy=true;try{const d=await call('saveWork',{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),wid:wId,date:$('wlDate').value||today(),qty:q,note:''});busy=false;$('wlQty').value='';take(d);toast(t('saved'))}
-catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
+async function wlSave(off){
+const q=parseFloat($('wlQty').value)||0;
+if(!off&&!(q>0)){$('wErr').textContent=t('errQty');return}
+if(busy)return;$('wErr').textContent='';busy=true;
+const date=$('wlDate').value||today();
+const prev=work.find(x=>x.wid===wId&&String(x.date).slice(0,10)===date);
+try{const d=await call('saveWork',{id:(prev&&prev.id)||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),
+wid:wId,date:date,qty:off?0:q,off:off?'yes':'',note:$('wlNote').value.trim()});
+busy=false;$('wlQty').value='';$('wlNote').value='';take(d);toast(t('saved'))}
+catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}}
+$('wlAdd').addEventListener('click',()=>wlSave(false));
 $('wLog').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-d]');if(!b||busy)return;
 if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent=t('sure');return}
 busy=true;try{const d=await call('deleteWork',b.dataset.d);busy=false;take(d);toast(t('deleted'))}catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
@@ -805,7 +934,7 @@ $('mon').addEventListener('change',()=>{month=$('mon').value;render()});
 $('lang').addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem('khata-lang',L)}catch(_){}applyLang();$('status').textContent=loaded?t('hello')+' '+meName+' · '+t('synced'):t('loading')});
 
 // phone's back key closes the open sheet instead of leaving the app
-const SHEETS=['sheet','wSheet','pSheet','jSheet','cSheet','rSheet','xSheet'];
+const SHEETS=['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet'];
 let navDepth=0,navBusy=false;
 const openSheets=()=>SHEETS.filter(id=>!$(id).hidden);
 function navSync(){if(navBusy)return;
@@ -820,7 +949,7 @@ navBusy=true;navDepth=Math.max(0,navDepth-1);$(v[v.length-1]).hidden=true;
 setTimeout(()=>{navBusy=false},0)});
 
 function setAuth(m){aMode=m;for(const b of $('aSeg').children)b.setAttribute('aria-pressed',b.dataset.a===m);otpFor='';$('gOtp').hidden=true;$('gName').hidden=m!=='register';$('aTitle').textContent=m==='register'?t('aT2'):t('aT1');$('aGo').textContent=m==='register'?t('aSend'):t('aLogin');$('aErr').textContent=''}
-function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];fixed=[];for(const x of ['wSheet','pSheet','jSheet','cSheet','rSheet','xSheet'])$(x).hidden=true;loaded=false;render();$('auth').hidden=false}
+function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];fixed=[];for(const x of ['wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet'])$(x).hidden=true;loaded=false;render();$('auth').hidden=false}
 $('aSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setAuth(b.dataset.a)});
 $('aLang').addEventListener('click',()=>$('lang').click());
 $('logout').addEventListener('click',logout);
@@ -845,9 +974,3 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
-
-
-
-
- 
- 
