@@ -698,7 +698,7 @@ function raw(fn,...a){if(API)return fetch(API,{method:'POST',headers:{'Content-T
 return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)})}
 function call(fn,arg){return raw(fn,token,arg).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})}
 function take(d){entries=d.entries||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed()}
-async function refresh(){if(busy||!token||!$('sheet').hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
+async function refresh(){if(busy||!token)return;for(const x of ['sheet','wSheet','pSheet','jSheet','cSheet','rSheet','xSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
 
 // ---------- form ----------
 function setType(x){curType=x;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.t===x);
@@ -763,7 +763,7 @@ function openW(w){wId=w?w.id:null;$('wTitle').textContent=w?t('wTitleEdit'):t('w
 $('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';
 $('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';
 kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
-function renderWSheet(){const w=workers.find(x=>x.id===wId);if(!w){$('wSheet').hidden=true;return}
+function renderWSheet(){if(!wId)return;const w=workers.find(x=>x.id===wId);if(!w){$('wSheet').hidden=true;return}
 const m=wm(),c=wCalc(w,m),unit=w.kind==='piece'?(w.unit||''):t('days'),mm=t('months')[+m.slice(5)-1]+' '+m.slice(0,4);
 $('wMonthT').textContent=t('monthOf')+': '+mm;
 $('wSum').innerHTML=(w.kind==='monthly'?'':`${t('worked')}: <b class="num">${c.qty} ${esc(unit)}</b> × ${inr(w.rate)}<br>`)+`${t('earned')}: <b class="num">${inr(c.earned)}</b> · ${t('paid')}: <b class="num">${inr(c.paid)}</b><br>${c.left<0?t('excess'):t('left')}: <b class="num">${inr(Math.abs(c.left))}</b>`;
