@@ -804,6 +804,21 @@ $('q').addEventListener('input',render);$('ft').addEventListener('change',render
 $('mon').addEventListener('change',()=>{month=$('mon').value;render()});
 $('lang').addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem('khata-lang',L)}catch(_){}applyLang();$('status').textContent=loaded?t('hello')+' '+meName+' · '+t('synced'):t('loading')});
 
+// phone's back key closes the open sheet instead of leaving the app
+const SHEETS=['sheet','wSheet','pSheet','jSheet','cSheet','rSheet','xSheet'];
+let navDepth=0,navBusy=false;
+const openSheets=()=>SHEETS.filter(id=>!$(id).hidden);
+function navSync(){if(navBusy)return;
+const n=openSheets().length;
+if(n>navDepth){while(navDepth<n){navDepth++;history.pushState({k:navDepth},'')}}
+else if(n<navDepth){const d=navDepth-n;navDepth=n;navBusy=true;history.go(-d)}}
+const navWatch=new MutationObserver(navSync);
+for(const id of SHEETS)navWatch.observe($(id),{attributes:true,attributeFilter:['hidden']});
+addEventListener('popstate',()=>{if(navBusy){navBusy=false;return}
+const v=openSheets();if(!v.length){navDepth=0;return}
+navBusy=true;navDepth=Math.max(0,navDepth-1);$(v[v.length-1]).hidden=true;
+setTimeout(()=>{navBusy=false},0)});
+
 function setAuth(m){aMode=m;for(const b of $('aSeg').children)b.setAttribute('aria-pressed',b.dataset.a===m);otpFor='';$('gOtp').hidden=true;$('gName').hidden=m!=='register';$('aTitle').textContent=m==='register'?t('aT2'):t('aT1');$('aGo').textContent=m==='register'?t('aSend'):t('aLogin');$('aErr').textContent=''}
 function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];fixed=[];for(const x of ['wSheet','pSheet','jSheet','cSheet','rSheet','xSheet'])$(x).hidden=true;loaded=false;render();$('auth').hidden=false}
 $('aSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setAuth(b.dataset.a)});
