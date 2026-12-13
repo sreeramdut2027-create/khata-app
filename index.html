@@ -397,7 +397,7 @@ cNote:'चेक पर टैप करके हाल बदलें: पे
 amount:'रकम (₹)',date:'तारीख',worker:'कर्मचारी',cat:'किस चीज़ का',party:'पार्टी (किससे / किसको)',chq:'चेक',chqNo:'चेक नंबर',bank:'बैंक',chqSt:'हाल',mode:'कैसे दिया/लिया',note:'नोट',
 save:'सेव करें',cancel:'रद्द',del:'हटाएँ',sure:'पक्का हटाएँ?',saved:'सेव हो गया',deleted:'हटा दिया',errAmt:'रकम डालें।',errW:'पहले "कर्मचारी" टैब में नाम जोड़ें।',errSave:'सेव नहीं हुआ: ',
 noW:'कोई कर्मचारी नहीं जोड़ा गया।',noC:'कोई चेक दर्ज नहीं।',empty:'अभी खाता खाली है। "+ नई एंट्री" दबाकर पहली एंट्री डालें।',noMatch:'इस खोज में कोई एंट्री नहीं।',
-entries:'एंट्री',jama:'जमा',kharch:'खर्च',paid:'दी',salary:'सैलरी',left:'बाकी',full:'पूरी दी',wrote:'ने लिखा',no:'नं.',
+entries:'एंट्री',advW:'एडवांस',toPay:'बाकी देना',jama:'जमा',kharch:'खर्च',paid:'दी',salary:'सैलरी',left:'बाकी',full:'पूरी दी',wrote:'ने लिखा',no:'नं.',
 loading:'खाता खुल रहा है…',synced:'दोनों पार्टनर का एक ही खाता · अपने आप अपडेट होता है',loadErr:'खाता नहीं खुला: ',
 type:{income:'आमदनी',expense:'खर्च',salary:'सैलरी',cheque:'चेक'},dir:{in:'मिला (हमें)',out:'दिया (हमने)'},dirS:{in:'मिला',out:'दिया'},
 st:{pending:'पेंडिंग',cleared:'क्लियर',bounced:'बाउंस'},md:{cash:'नकद',upi:'UPI',bank:'बैंक ट्रांसफ़र',card:'कार्ड',cheque:'चेक'},
@@ -410,7 +410,7 @@ cNote:'Tap a cheque to change its status: pending → cleared or bounced. Only c
 amount:'Amount (₹)',date:'Date',worker:'Worker',cat:'For what',party:'Party (from / to)',chq:'Cheque',chqNo:'Cheque no.',bank:'Bank',chqSt:'Status',mode:'Paid by',note:'Note',
 save:'Save',cancel:'Cancel',del:'Delete',sure:'Sure? Delete',saved:'Saved',deleted:'Deleted',errAmt:'Enter an amount.',errW:'Add a worker in the "Workers" tab first.',errSave:'Not saved: ',
 noW:'No workers added yet.',noC:'No cheques recorded.',empty:'The khata is empty. Tap "+ New entry" to add the first one.',noMatch:'No entries match.',
-entries:'entries',jama:'In',kharch:'Out',paid:'paid',salary:'Salary',left:'Due',full:'Fully paid',wrote:'added',no:'No.',
+entries:'entries',advW:'Advance',toPay:'To pay',jama:'In',kharch:'Out',paid:'paid',salary:'Salary',left:'Due',full:'Fully paid',wrote:'added',no:'No.',
 loading:'Opening khata…',synced:'One khata for both partners · updates automatically',loadErr:'Could not open khata: ',
 type:{income:'Income',expense:'Expense',salary:'Salary',cheque:'Cheque'},dir:{in:'Received',out:'Given'},dirS:{in:'received',out:'given'},
 st:{pending:'Pending',cleared:'Cleared',bounced:'Bounced'},md:{cash:'Cash',upi:'UPI',bank:'Bank transfer',card:'Card',cheque:'Cheque'},
@@ -597,8 +597,10 @@ const c=wCalc(w);
 const work_=w.kind==='monthly'?(owner?`${t('fixed')} ${inr(w.rate)}`:''):(c.sum||'');
 const right=!owner||(c.earned===0&&c.paid===0)?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
 const td=dayWord(w,today()),dc=dayCount(w.id,wm());
+const advM=Math.round(entries.filter(e=>e.type==='salary'&&isAdv(e)&&e.worker===w.name&&String(e.date).startsWith(wm())).reduce((a,e)=>a+(+e.amount||0),0)*100)/100,net=Math.max(0,c.left-advLeft(w));
+const l3=(advM>0||net>0)?`<div class="s num"><span>${t('advW')} ${inr(advM)}</span> · <b>${t('toPay')} ${inr(net)}</b></div>`:'';
 const sub=[td?t('todayIs')+': '+td:'',w.job||'',work_,t('daysOn')+' '+dc.on+(dc.off?' · '+t('daysOff')+' '+dc.off:'')].filter(Boolean).join(' · ');
-return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(sub)}</div></div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
+return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(sub)}</div>${l3}</div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
 }
 function renderCheques(){
 const o={pending:0,bounced:1,cleared:2};
