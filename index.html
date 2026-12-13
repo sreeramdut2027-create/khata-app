@@ -597,8 +597,8 @@ const c=wCalc(w);
 const work_=w.kind==='monthly'?(owner?`${t('fixed')} ${inr(w.rate)}`:''):(c.sum||'');
 const right=!owner||(c.earned===0&&c.paid===0)?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
 const td=dayWord(w,today()),dc=dayCount(w.id,wm());
-const advM=Math.round(entries.filter(e=>e.type==='salary'&&isAdv(e)&&e.worker===w.name&&String(e.date).startsWith(wm())).reduce((a,e)=>a+(+e.amount||0),0)*100)/100,net=Math.max(0,c.left-advLeft(w));
-const l3=(advM>0||net>0)?`<div class="s num"><span>${t('advW')} ${inr(advM)}</span> · <b>${t('toPay')} ${inr(net)}</b></div>`:'';
+const advM=Math.round(entries.filter(e=>e.type==='salary'&&isAdv(e)&&e.worker===w.name&&String(e.date).startsWith(wm())).reduce((a,e)=>a+(+e.amount||0),0)*100)/100,net=Math.round((c.left-advLeft(w))*100)/100;
+const l3=`<div class="s num"><span>${t('advW')} ${inr(advM)}</span> · <b${net>0?' style="color:var(--in)"':net<0?' style="color:var(--out)"':''}>${t('toPay')} ${net<0?'−':''}${inr(Math.abs(net))}</b></div>`;
 const sub=[td?t('todayIs')+': '+td:'',w.job||'',work_,t('daysOn')+' '+dc.on+(dc.off?' · '+t('daysOff')+' '+dc.off:'')].filter(Boolean).join(' · ');
 return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(sub)}</div>${l3}</div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
 }
