@@ -307,7 +307,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div class="seg" id="jSeg"><button type="button" data-d="out"></button><button type="button" data-d="ready"></button><button type="button" data-d="in"></button><button type="button" data-d="pay"></button></div>
 <div class="two">
 <div><label for="jfDate" data-k="date"></label><input id="jfDate" type="date"></div>
-<div><label for="jfLot" data-k="jLot"></label><input id="jfLot" data-cb="lot" data-dl="jlots"><datalist id="jlots"></datalist></div>
+<div><label for="jfLot" data-k="jLot"></label><input id="jfLot" list="jlots" autocomplete="off"><datalist id="jlots"></datalist></div>
 </div>
 <div class="two">
 <div><label for="jfItem" data-k="jItem"></label><select id="jfItem"></select></div>
@@ -895,7 +895,7 @@ Object.defineProperty(s,'readOnly',{get(){return s.disabled},set(v){s.disabled=!
 inp.replaceWith(s);cbFill(s,cbVals(s.dataset.dl));
 new MutationObserver(()=>cbFill(s,cbVals(s.dataset.dl))).observe($(s.dataset.dl),{childList:true})}
 function cbAll(){for(const el of document.querySelectorAll('select[data-cb]'))if(el.dataset.dl)cbFill(el,cbVals(el.dataset.dl));else if(el.classList.contains('du'))cbFill(el,dUnits())}
-for(const id of ['fCat','wlUnit','liUnit','jfParty','jfLot','xfCat'])cbInit(id);
+for(const id of ['fCat','wlUnit','liUnit','jfParty','xfCat'])cbInit(id);
 function cbClose(el){const b=el.parentNode.querySelector('.cbnew[data-for="'+(el.id||'x')+'"]');if(b)b.remove()}
 function cbOpen(el){const prev=el._prev||'';el.value=prev;cbClose(el);
 const id=el.id||(el.id='cb'+Math.random().toString(36).slice(2,7));const b=document.createElement('div');b.className='cbnew';b.dataset.for=id;
