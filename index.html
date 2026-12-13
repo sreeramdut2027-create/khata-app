@@ -82,6 +82,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dline+.dline{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)}
 .dadd{margin-top:8px}
 .login{align-items:center;background:var(--red);z-index:8}.login .form{border-radius:18px;margin:16px}.aseg{grid-template-columns:1fr 1fr}
+.cover{padding:10px max(4vw,16px) 12px;border-bottom:4px solid var(--gold)}
+.cover h1{font-size:20px}.big{margin:0;font-size:12px}.profit{font-size:26px}.status{font-size:12px;margin-top:2px}
+.cover .mon,.cover .lang{min-height:38px;padding:4px 8px;font-size:14px}
+main{padding-bottom:150px}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:grid;background:var(--paper);border-top:1px solid var(--rule);z-index:4;padding-bottom:env(safe-area-inset-bottom)}
+.nb{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:12px;color:var(--mute);cursor:pointer}
+.nb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nb[aria-selected=true]{color:var(--red);font-weight:700}
+.fab{bottom:76px}.toast{bottom:140px}
+#vHome .tile{background:var(--paper);border:1px solid var(--rule);color:var(--ink)}
+body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
+.wtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--rule);margin:6px 0 12px}
+.wtabs button{border:0;border-bottom:3px solid transparent;background:none;min-height:44px;font-size:14px;color:var(--mute);cursor:pointer}
+.wtabs button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red);font-weight:700}
+.whead{display:flex;align-items:center;gap:10px}.whead .av{margin:0;flex:none}.whead h2{margin:0;font-size:20px}
+.dots{display:flex;gap:12px;justify-content:center;margin:10px 0 14px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--red);display:block}.dots i.f{background:var(--red)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pad button{min-height:54px;font-size:22px;border:1px solid var(--rule);background:var(--bg);border-radius:12px;cursor:pointer}
+.mb{width:100%;justify-content:center;margin-bottom:8px;font-size:17px}
+.chk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.chip.good{background:var(--in);color:#fff}.chip.bad{background:var(--out);color:#fff}
+.hbar{display:flex;gap:8px;margin:12px 0}
+.h3{margin:14px 0 6px;font-size:16px}
 </style>
 <meta name="theme-color" content="#9b1c22">
 <link rel="manifest" href="manifest.webmanifest">
@@ -90,11 +112,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </head>
 <body>
 <header class="cover"><div class="in">
-<div class="top"><h1 data-k="title"></h1><div class="ctl"><select class="mon" id="mon"></select><button class="lang" id="lang">English</button><button class="lang" id="logout" data-k="logout"></button></div></div>
-<div class="status" id="status"></div>
+<div class="top"><div><h1 id="hTitle" data-k="title"></h1><div id="hOwn" hidden>
 <div class="big" id="plabel"></div>
 <div class="profit num" id="profit">₹0</div>
-<div class="tiles t3"><div class="tile"><span data-k="hLena"></span><b class="num" id="hLena">₹0</b></div><div class="tile"><span data-k="hDena"></span><b class="num" id="hDena">₹0</b></div><div class="tile"><span data-k="hCash"></span><b class="num" id="hCash">₹0</b></div></div><div class="tiles" hidden>
+</div></div><div class="ctl"><button class="lang" id="eye" type="button" hidden></button><select class="mon" id="mon" hidden></select><button class="lang" id="lang">English</button><button class="lang" id="lockBtn" type="button" hidden data-k="lockB"></button></div></div>
+<div class="status" id="status"></div><div class="tiles" hidden>
 <div class="tile"><span data-k="tIn"></span><b class="num" id="tIn">₹0</b></div>
 <div class="tile"><span data-k="tOut"></span><b class="num" id="tOut">₹0</b></div>
 <div class="tile"><span data-k="tSal"></span><b class="num" id="tSal">₹0</b></div>
@@ -105,14 +127,38 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div></header>
 
 <main>
-<div class="tabs">
-<button class="tab" data-v="all" aria-selected="true" data-k="tabAll"></button>
-<button class="tab" data-v="parties" aria-selected="false" data-k="tabP"></button>
-<button class="tab" data-v="workers" aria-selected="false" data-k="tabW"></button>
-<button class="tab" data-v="job" aria-selected="false" data-k="tabJ"></button>
-<button class="tab" data-v="cheques" aria-selected="false" data-k="tabC"></button> <button class="tab tabx" id="listBtn" type="button" data-k="listBtn"></button>
+<section id="vHome" hidden>
+<div class="tiles t3">
+<div class="tile"><span data-k="hLena"></span><b class="num" id="hLena">₹0</b></div>
+<div class="tile"><span data-k="hDena"></span><b class="num" id="hDena">₹0</b></div>
+<div class="tile"><span data-k="hCash"></span><b class="num" id="hCash">₹0</b></div>
 </div>
-<section id="vAll">
+<div class="hbar"><button class="pri" type="button" id="hAddB" data-k="hAdd"></button><button class="ghost" type="button" id="hDayB" data-k="hDay"></button></div>
+<h3 class="h3" data-k="chkT"></h3>
+<div class="box" id="hChk"></div>
+<h3 class="h3" data-k="recentT"></h3>
+<div class="ledger" id="hList"></div>
+</section>
+<section id="vDay" hidden>
+<div class="f" id="dForm">
+<h2 data-k="dayTitle" style="margin:0 0 8px"></h2>
+<label for="dDate" data-k="date"></label><input id="dDate" type="date">
+<p class="note" style="margin-top:0" data-k="dayNote"></p>
+<datalist id="dunits"></datalist>
+<div class="box" id="dAllBox"><div class="dsel"><select id="daP" aria-label="party"></select><select id="daI" aria-label="work"></select></div><button class="ghost" type="button" id="daGo" data-k="applyAll"></button><p class="note" style="margin:6px 0 0" data-k="applyAllNote"></p></div>
+<div id="dList" style="margin-top:10px"></div>
+<div class="err" id="dErr"></div>
+<div class="acts"><button class="pri" type="button" id="dSave" data-k="daySave"></button><button class="ghost" type="button" id="dClose" data-k="close" hidden></button></div>
+</div>
+</section>
+<section id="vMore" hidden>
+<button class="ghost mb" type="button" data-m="all" data-k="tabAll"></button>
+<button class="ghost mb" type="button" data-m="cheques" data-k="tabC"></button> <button class="ghost mb" type="button" id="listBtn" data-k="listBtn"></button>
+<button class="ghost mb" type="button" data-m="rep" data-k="report"></button>
+<button class="ghost mb" type="button" data-m="fix" data-k="fixedBtn"></button>
+<button class="ghost mb" type="button" id="logout" data-k="logout"></button>
+</section>
+<section id="vAll" hidden>
 <div class="bar">
 <input id="q" type="search" data-p="search">
 <select id="ft"></select>
@@ -135,15 +181,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <p class="note" data-k="jNote"></p>
 </section>
 <section id="vWorkers" hidden>
-<div class="bar"><button class="pri addw" id="dayBtn" data-k="dayBtn"></button><button class="ghost addw" id="wAdd" data-k="wAddBtn"></button></div>
+<div class="bar mny"><button class="pri addw" id="dayBtn" data-k="dayBtn"></button><button class="ghost addw" id="wAdd" data-k="wAddBtn"></button></div>
 <div class="ledger" id="wList"></div>
-<p class="note" data-k="wNote"></p>
+<p class="note mny" data-k="wNote"></p>
 </section>
 <section id="vCheques" hidden>
 <div class="ledger" id="cList"></div>
 <p class="note" data-k="cNote"></p>
 </section>
 </main>
+<nav class="bnav" id="nav"></nav>
 
 <button class="fab" id="fab" data-k="add"></button>
 
@@ -179,46 +226,59 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <div class="sheet" id="wSheet" hidden>
 <div class="form f" id="wForm">
-<h2 id="wTitle"></h2>
+<div class="whead"><div id="wHAv"></div><h2 id="wTitle"></h2></div>
+<div class="wtabs" id="wTabs" hidden><button type="button" data-w="0" aria-pressed="true" data-k="wtHisab"></button><button type="button" data-w="1" aria-pressed="false" data-k="wtDay"></button><button type="button" data-w="2" aria-pressed="false" data-k="wtAdv"></button><button type="button" data-w="3" aria-pressed="false" data-k="wtProf"></button></div>
+<div id="wt3">
 <div style="text-align:center"><div class="avb" id="wAv"></div>
 <button class="mini" type="button" id="wPick" data-k="addPhoto"></button>
 <button class="mini" type="button" id="wDrop" data-k="delPhoto"></button>
 <input id="wFile" type="file" accept="image/*" hidden></div>
 <label for="wfName" data-k="wName"></label><input id="wfName">
 <label for="wfKind" data-k="wKind"></label><select id="wfKind"></select>
-<div class="two"><div><label for="wfRate" id="wfRateL"></label><input id="wfRate" type="number" inputmode="decimal" min="0" step="any"></div>
+<div class="two"><div class="mny"><label for="wfRate" id="wfRateL"></label><input id="wfRate" type="number" inputmode="decimal" min="0" step="any"></div>
 <div id="gUnit"><label for="wfUnit" data-k="wUnit"></label><input id="wfUnit"></div></div>
 <div class="two"><div><label for="wfJoin" data-k="joined"></label><input id="wfJoin" type="date"></div>
 <div><label for="wfPhone" data-k="phoneW"></label><input id="wfPhone" type="tel" inputmode="numeric"></div></div>
 <label for="wfJob" data-k="jobW"></label><input id="wfJob">
-<div class="err" id="wErr"></div>
-<div class="acts"><button class="pri" type="button" id="wfSave" data-k="save"></button><button class="del" type="button" id="wfDel" hidden></button><button class="ghost" type="button" id="wfCancel" data-k="close"></button></div>
+<div class="acts"><button class="pri" type="button" id="wfSave" data-k="save"></button><button class="del mny" type="button" id="wfDel" hidden></button></div>
+</div>
 <div id="wWork" hidden>
-<hr class="hr">
+<div id="wt0">
 <h3 style="margin:0 0 6px" id="wMonthT"></h3>
 <div class="box" id="wSum"></div>
-<button class="pri" type="button" id="wPay" style="width:100%"></button> <div class="box" id="wAdv" hidden></div> <div class="wrap" style="margin-top:6px"><button class="ghost" type="button" id="wAdvBtn" data-k="advGive"></button><button class="pri" type="button" id="wSettle" data-k="settle"></button></div>
-<hr class="hr">
+<button class="pri" type="button" id="wPay" style="width:100%"></button> <div class="wrap" style="margin-top:6px"><button class="ghost" type="button" id="wAdvBtn" data-k="advGive"></button><button class="pri" type="button" id="wSettle" data-k="settle"></button></div>
+</div>
+<div id="wt1" hidden>
 <h3 style="margin:0 0 6px" data-k="workAdd"></h3>
 <div class="two"><div><label for="wlDate" data-k="date"></label><input id="wlDate" type="date"></div><div><label for="wlQty" id="wlQtyL"></label><input id="wlQty" type="number" inputmode="decimal" min="0" step="any"></div></div>
 <div class="two" id="gWlRate"><div><label for="wlUnit" data-k="unitS"></label><input id="wlUnit" list="dunits"></div>
-<div><label for="wlRate" data-k="rateS"></label><input id="wlRate" type="number" inputmode="decimal" min="0" step="any"></div></div>
+<div class="mny"><label for="wlRate" data-k="rateS"></label><input id="wlRate" type="number" inputmode="decimal" min="0" step="any"></div></div>
 <label for="wlNote" data-k="noteS"></label><input id="wlNote">
 <div class="qk" id="wQk"><button type="button" class="ghost" data-q="1" data-k="fullDay"></button><button type="button" class="ghost" data-q="0.5" data-k="halfDay"></button></div>
 <button class="pri" type="button" id="wlAdd" data-k="wAdd" style="width:100%;margin-top:6px"></button>
 <div id="wLog" style="margin-top:8px"></div>
 </div>
+<div id="wt2" hidden>
+<div class="box" id="wAdv"></div>
+<button class="pri" type="button" id="wAdvBtn2" data-k="advGive" style="width:100%"></button>
+</div>
+</div>
+<div class="err" id="wErr"></div>
+<div class="acts"><button class="ghost" type="button" id="wfCancel" data-k="close"></button></div>
 </div>
 </div>
 <div class="sheet" id="dSheet" hidden>
-<div class="form f" id="dForm">
-<h2 data-k="dayTitle"></h2>
-<label for="dDate" data-k="date"></label><input id="dDate" type="date">
-<p class="note" style="margin-top:0" data-k="dayNote"></p>
-<datalist id="dunits"></datalist>
-<div class="box" id="dAllBox"><div class="dsel"><select id="daP" aria-label="party"></select><select id="daI" aria-label="work"></select></div><button class="ghost" type="button" id="daGo" data-k="applyAll"></button><p class="note" style="margin:6px 0 0" data-k="applyAllNote"></p></div> <div id="dList" style="margin-top:10px"></div>
-<div class="err" id="dErr"></div>
-<div class="acts"><button class="pri" type="button" id="dSave" data-k="daySave"></button><button class="ghost" type="button" id="dClose" data-k="close"></button></div> </div> </div> <div class="sheet" id="lSheet" hidden> <div class="form f" id="lForm"> <h2 data-k="listT"></h2> <div class="seg3 lseg" id="lSeg"><button type="button" data-l="party"></button><button type="button" data-l="item"></button><button type="button" data-l="rate"></button></div> <div id="lParty"> <label for="lpName" data-k="partyName"></label><input id="lpName" autocomplete="off"> <label for="lpPhone" data-k="phoneW"></label><input id="lpPhone" inputmode="tel" autocomplete="off"> <div class="acts"><button class="pri" type="button" id="lpSave"></button><button class="ghost" type="button" id="lpOff" hidden></button></div> <div id="lpList"></div> </div> <div id="lItem" hidden> <label for="liName" data-k="itemName"></label><input id="liName" autocomplete="off"> <label for="liUnit" data-k="itemUnit"></label><input id="liUnit" list="dunits" autocomplete="off"> <div class="acts"><button class="pri" type="button" id="liSave"></button><button class="ghost" type="button" id="liOff" hidden></button></div> <div id="liList"></div> </div> <div id="lRate" hidden> <label for="lrP" data-k="party"></label><select id="lrP"></select> <label for="lrI" data-k="itemName"></label><select id="lrI"></select> <div class="two"><div><label for="lrPr" data-k="pRateL"></label><input id="lrPr" type="number" inputmode="decimal" min="0" step="any"></div> <div><label for="lrWr" data-k="wRateL"></label><input id="lrWr" type="number" inputmode="decimal" min="0" step="any"></div></div> <div class="acts"><button class="pri" type="button" id="lrSave" data-k="rateSave"></button><button class="ghost" type="button" id="lrDel" hidden data-k="rateDel"></button></div> <div id="lrList"></div> </div> <div class="err" id="lErr"></div> <div class="acts"><button class="ghost" type="button" id="lClose" data-k="close"></button></div>
+</div>
+<div class="sheet" id="kSheet" hidden>
+<div class="form f" id="kForm">
+<h2 id="kTitle"></h2>
+<div id="kPinBox"><div class="dots" id="kDots"></div><div class="pad" id="kPad"></div><div class="err" id="kErr"></div>
+<div class="acts"><button class="pri" type="button" id="kOk" data-k="pinOk"></button><button class="ghost" type="button" id="kClose" data-k="close"></button></div></div>
+<div id="kSetup" hidden>
+<label for="kPhone" data-k="aPhone"></label><input id="kPhone" type="tel" inputmode="numeric" maxlength="14">
+<label for="kPin2" data-k="aPin"></label><input id="kPin2" type="password" inputmode="numeric" maxlength="6">
+<div class="err" id="kErr2"></div>
+<div class="acts"><button class="pri" type="button" id="kSetGo" data-k="pinOk"></button><button class="ghost" type="button" id="kClose2" data-k="close"></button></div></div> </div> </div> <div class="sheet" id="lSheet" hidden> <div class="form f" id="lForm"> <h2 data-k="listT"></h2> <div class="seg3 lseg" id="lSeg"><button type="button" data-l="party"></button><button type="button" data-l="item"></button><button type="button" data-l="rate"></button></div> <div id="lParty"> <label for="lpName" data-k="partyName"></label><input id="lpName" autocomplete="off"> <label for="lpPhone" data-k="phoneW"></label><input id="lpPhone" inputmode="tel" autocomplete="off"> <div class="acts"><button class="pri" type="button" id="lpSave"></button><button class="ghost" type="button" id="lpOff" hidden></button></div> <div id="lpList"></div> </div> <div id="lItem" hidden> <label for="liName" data-k="itemName"></label><input id="liName" autocomplete="off"> <label for="liUnit" data-k="itemUnit"></label><input id="liUnit" list="dunits" autocomplete="off"> <div class="acts"><button class="pri" type="button" id="liSave"></button><button class="ghost" type="button" id="liOff" hidden></button></div> <div id="liList"></div> </div> <div id="lRate" hidden> <label for="lrP" data-k="party"></label><select id="lrP"></select> <label for="lrI" data-k="itemName"></label><select id="lrI"></select> <div class="two"><div><label for="lrPr" data-k="pRateL"></label><input id="lrPr" type="number" inputmode="decimal" min="0" step="any"></div> <div><label for="lrWr" data-k="wRateL"></label><input id="lrWr" type="number" inputmode="decimal" min="0" step="any"></div></div> <div class="acts"><button class="pri" type="button" id="lrSave" data-k="rateSave"></button><button class="ghost" type="button" id="lrDel" hidden data-k="rateDel"></button></div> <div id="lrList"></div> </div> <div class="err" id="lErr"></div> <div class="acts"><button class="ghost" type="button" id="lClose" data-k="close"></button></div>
 </div>
 </div>
 <div class="sheet" id="sSheet" hidden> <div class="form f" id="sForm"> <h2 id="sTitle"></h2> <div class="box" id="sSum"></div> <label for="sCut" data-k="cutL"></label><input id="sCut" type="number" inputmode="decimal" min="0" step="any"> <div class="box" id="sPay"></div> <label for="sMode" data-k="mode"></label><select id="sMode"></select> <div class="err" id="sErr"></div> <div class="acts"><button class="pri" type="button" id="sGo" data-k="settleGo"></button><button class="ghost" type="button" id="sClose" data-k="close"></button></div> </div> </div> <div class="sheet" id="pSheet" hidden>
@@ -398,13 +458,17 @@ listBtn:'Lists',listT:'Lists',lTabP:'Parties',lTabI:'Work / items',lTabR:'Rate l
 noteS:'What work today',addPhoto:'Photo',delPhoto:'Remove photo',joined:'Started on',jobW:'What work they do',phoneW:'Mobile',
 rateS:'Rate ₹',qtyS:'How much',unitS:'Unit',addLine:'+ Add another job',dayNote:'If someone did jobs at different rates on the same day, tap "+ Add another job" — each line carries its own rate.',daysOn:'Days worked',daysOff:'Absent',offDay:'Off',notCame:'did not come',savedAll:'Attendance saved',todayIs:'Today',notWritten:'nothing yet',errPhoto:'Photo not saved, pick a smaller one.',sinceJoin:'working since'});
 
+Object.assign(T.hi,{navHome:'होम',navParty:'पार्टी',navW:'कारीगर',navJob:'जॉब',navMore:'और',navDay:'हाज़िरी',navOwner:'मालिक',lockB:'लॉक',eyeShow:'दिखाओ',eyeHide:'छिपाओ',wtHisab:'हिसाब',wtDay:'हाज़िरी',wtAdv:'एडवांस',wtProf:'प्रोफ़ाइल',pinT:'मालिक का PIN डालो',pinSetT:'पहली बार: अपने लॉगिन का मोबाइल और PIN डालो',pinOk:'खोलो',pinBad:'गलत PIN',pinWait:'बहुत बार गलत PIN। रुकिए:',secs:'सेकंड',recentT:'हाल की एंट्री',chkT:'रोज़ का मिलान (पिछले 7 दिन)',chkNone:'मिलान के लिए अभी कोई काम नहीं है। पार्टी का काम जॉब वर्क में "तैयार हुआ" से भरें।',chkOk:'ठीक',chkDiff:'फ़र्क',chkParty:'पार्टी',chkWk:'कारीगर',chkNoP:'पार्टी का काम भरा नहीं',chkNoW:'कारीगर का काम भरा नहीं',hAdd:'+ नई एंट्री',hDay:'आज की हाज़िरी',noAdv:'अभी कोई एडवांस नहीं है।'});
+Object.assign(T.en,{navHome:'Home',navParty:'Parties',navW:'Workers',navJob:'Job work',navMore:'More',navDay:'Attendance',navOwner:'Owner',lockB:'Lock',eyeShow:'Show',eyeHide:'Hide',wtHisab:'Account',wtDay:'Attendance',wtAdv:'Advance',wtProf:'Profile',pinT:'Enter owner PIN',pinSetT:'First time: enter your login mobile and PIN',pinOk:'Open',pinBad:'Wrong PIN',pinWait:'Too many wrong tries. Wait:',secs:'sec',recentT:'Recent entries',chkT:'Daily match (last 7 days)',chkNone:'Nothing to match yet. Enter the party\'s work under Job work as "Finished".',chkOk:'OK',chkDiff:'Difference',chkParty:'Party',chkWk:'Workers',chkNoP:'Party work not entered',chkNoW:'Worker work not entered',hAdd:'+ New entry',hDay:'Today\'s attendance',noAdv:'No advance yet.'});
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let L='hi';try{L=localStorage.getItem('khata-lang')||'hi'}catch(_){}
-let token='',meName='',users={},aMode='login',otpFor='',loaded=false,entries=[],workers=[],work=[],job=[],cats=[],fixed=[],parties=[],items=[],rates=[],me='',view='all',editId=null,curType='income',month=today().slice(0,7),busy=false;
+let token='',meName='',users={},aMode='login',otpFor='',loaded=false,entries=[],workers=[],work=[],job=[],cats=[],fixed=[],parties=[],items=[],rates=[],me='',view='day',editId=null,owner=false,dayDirty=false,curType='income',month=today().slice(0,7),busy=false;
 const t=k=>T[L][k];
+let hideAmt=true;try{hideAmt=localStorage.getItem('khata-show')!=='1'}catch(_){}
+const mk=v=>hideAmt?'₹ ••••':v;
 
 const isCut=e=>e.type==='salary'&&e.cat==='advcut',isAdv=e=>e.type==='salary'&&e.cat==='advance'; const sign=e=>isCut(e)?0:e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
 const isIn=e=>e.type==='income'||((e.type==='cheque'||e.type==='payment')&&e.dir==='in');
@@ -445,7 +509,7 @@ months();
 const me_=entries.filter(inMonth);let tin=0,tout=0,tsal=0;
 for(const e of me_){const s=sign(e),a=+e.amount||0;if(s>0)tin+=a;else if(s<0){if(e.type==='salary')tsal+=a;else tout+=a}}
 for(const e of me_){if(e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e)))tin+=+e.amount||0} const p=tin-tout-tsal;
-$('profit').textContent=(p<0?'−':'')+inr(Math.abs(p));
+$('profit').textContent=mk((p<0?'−':'')+inr(Math.abs(p)));
 $('plabel').textContent=month==='all'?t('pAll'):t('pMonth');
 $('tIn').textContent=inr(tin);$('tOut').textContent=inr(tout);$('tSal').textContent=inr(tsal);
 $('tChq').textContent=entries.filter(e=>e.type==='cheque'&&e.status==='pending').length;
@@ -457,14 +521,14 @@ else if(e.type==='payment')d=e.dir==='in'?a:-a;
 else if(e.type==='cheque'&&e.status==='cleared')d=e.dir==='in'?a:-a;
 if(!d)continue;
 if(e.type==='cheque'||BANKM.indexOf(e.mode)>=0)bank+=d;else cash+=d}
-$('tCash').textContent=inr(cash);$('tBank').textContent=inr(bank); {let g=0;for(const n of partyNames()){const b=partyBal(n);if(b>0)g+=b}let dn=0;for(const w of workers)dn+=wDueAll(w); $('hLena').textContent=inr(g);$('hDena').textContent=inr(dn);$('hCash').textContent=(cash<0?'−':'')+inr(Math.abs(cash))}
+$('tCash').textContent=inr(cash);$('tBank').textContent=inr(bank); {let g=0;for(const n of partyNames()){const b=partyBal(n);if(b>0)g+=b}let dn=0;for(const w of workers)dn+=wDueAll(w); $('hLena').textContent=mk(inr(g));$('hDena').textContent=mk(inr(dn));$('hCash').textContent=mk((cash<0?'−':'')+inr(Math.abs(cash)))}
 const q=$('q').value.trim().toLowerCase(),ft=$('ft').value;
 const rows=me_.filter(e=>!isCut(e)&&(!ft||e.type===ft)&&(!q||[e.cat,e.party,e.note,e.worker,e.chqNo,e.bank,T.hi.type[e.type],T.en.type[e.type]].join(' ').toLowerCase().includes(q)))
 .sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.at-a.at);
 $('list').innerHTML=rows.length?rows.map(rowHtml).join(''):`<div class="empty">${entries.length?t('noMatch'):t('empty')}</div>`;
 const sIn=rows.filter(e=>sign(e)>0).reduce((s,e)=>s+(+e.amount||0),0),sOut=rows.filter(e=>sign(e)<0).reduce((s,e)=>s+(+e.amount||0),0);
 $('listSum').innerHTML=`<span>${rows.length} ${t('entries')}</span><span class="num">${t('jama')} ${inr(sIn)} · ${t('kharch')} ${inr(sOut)}</span>`;
-renderWorkers();renderCheques();renderParties();renderJob();
+renderWorkers();renderCheques();renderParties();renderJob();renderHome();renderNav();
 }
 function rowHtml(e){
 const parts=String(e.date).split('-'),m=+parts[1]||1,d=+parts[2]||1;
@@ -526,8 +590,8 @@ $('fWorker').innerHTML=workers.length?workers.map(w=>`<option>${esc(w.name)}</op
 if(cur)$('fWorker').value=cur;
 $('wList').innerHTML=workers.length?workers.map(w=>{
 const c=wCalc(w);
-const work_=w.kind==='monthly'?`${t('fixed')} ${inr(w.rate)}`:(c.sum||'');
-const right=c.earned===0&&c.paid===0?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
+const work_=w.kind==='monthly'?(owner?`${t('fixed')} ${inr(w.rate)}`:''):(c.sum||'');
+const right=!owner||(c.earned===0&&c.paid===0)?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
 const td=dayWord(w,today()),dc=dayCount(w.id,wm());
 const sub=[td?t('todayIs')+': '+td:'',w.job||'',work_,t('daysOn')+' '+dc.on+(dc.off?' · '+t('daysOff')+' '+dc.off:'')].filter(Boolean).join(' · ');
 return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}</div><div class="s num">${esc(sub)}</div></div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
@@ -562,8 +626,7 @@ const ls=entries.filter(e=>pname(e)===pName).sort((a,b2)=>String(b2.date).locale
 const credit=ls.filter(e=>e.type==='income').reduce((x,e)=>x+(+e.due||0),0);
 const owed=ls.filter(e=>e.type==='expense').reduce((x,e)=>x+(+e.due||0),0);
 const billed=partyBill(pName),got=ls.filter(e=>e.type==='payment'&&e.dir==='in').reduce((x,e)=>x+(+e.amount||0),0); $('pSum').innerHTML=`<b class="num ${b>0?'get':b<0?'give':''}">${esc(balText(b))}</b><br>${billed?`${t('billed')}: <b class="num">${inr(billed)}</b> · `:''}${t('gotL')}: <b class="num get">${inr(got)}</b>`+((credit||owed)?`<br>${t('credSale')}: <b class="num">${inr(credit)}</b> · ${t('credBuy')}: <b class="num">${inr(owed)}</b>`:''); const dmy=d=>esc(String(d).slice(0,10).split('-').reverse().join('-')); const wl=work.filter(x=>x.party===pName&&!x.off&&(+x.qty||0)>0).map(x=>{const w=workers.find(q=>q.id===x.wid),amt=(+x.qty||0)*(+x.prate||0); return{d:String(x.date).slice(0,10),at:+x.at||0,h:`<div class="lrow"><span>${dmy(x.date)} · ${esc(x.item||'')} ${x.qty} ${esc(x.unit||'')}${(+x.prate||0)>0?' × '+inr(+x.prate):''}${w?' · '+esc(w.name):''}</span><b class="num">${inr(amt)}</b></div>`}}); const el=ls.map(e=>{const d=+e.due||0;return{d:String(e.date).slice(0,10),at:+e.at||0,h:`<div class="lrow"><span>${dmy(e.date)} · ${e.type==='payment'?(e.dir==='in'?esc(t('gotMoney')):esc(t('gaveMoney'))):esc(t('type')[e.type])}${d?' · '+t('dueL')+' '+inr(d):''}</span><b class="num ${e.type==='payment'&&e.dir==='in'?'get':''}">${inr(+e.amount||0)}</b></div>`}}); const all=wl.concat(el).sort((x,y)=>y.d.localeCompare(x.d)||y.at-x.at);
-$('pLog').innerHTML=all.length?all.map(x=>x.h).join(''):`<div class="empty">${t('noMatch')}</div>`; const _old=ls.length?ls.map(e=>{const d=+e.due||0;
-return `<div class="lrow"><span>${esc(String(e.date).split('-').reverse().join('-'))} · ${esc(t('type')[e.type])}${e.type==='payment'?' '+esc(t('dirS')[e.dir]||''):''}${d?' · '+t('dueL')+' '+inr(d):''}</span><b class="num">${inr(+e.amount||0)}</b></div>`}).join(''):`<div class="empty">${t('noMatch')}</div>`;
+$('pLog').innerHTML=all.length?all.map(x=>x.h).join(''):`<div class="empty">${t('noMatch')}</div>`;
 }
 $('pq').addEventListener('input',renderParties);
 $('pList').addEventListener('click',ev=>{const r=ev.target.closest('.row[data-p]');if(r)openP(r.dataset.p)});
@@ -777,7 +840,7 @@ const API='https://script.google.com/macros/s/AKfycbwrds3N3SK6O8wLUSxMXe2dHPVHOk
 function raw(fn,...a){if(API)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err);return j.data});
 return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)})}
 function call(fn,arg){return raw(fn,token,arg).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})}
-function take(d){try{localStorage.setItem('khata-data',JSON.stringify(d))}catch(_){}entries=d.entries||[];parties=d.parties||[];items=d.items||[];rates=d.rates||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;loadPhotos();if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('dSheet').hidden)fillDaySelects();if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed();if(!$('lSheet').hidden)renderLists()} async function refresh(){if(busy||!token)return;for(const x of ['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
+function take(d){try{localStorage.setItem('khata-data',JSON.stringify(d))}catch(_){}entries=d.entries||[];parties=d.parties||[];items=d.items||[];rates=d.rates||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;loadPhotos();if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('vDay').hidden){if(dayDirty)fillDaySelects();else renderDay()}if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed();if(!$('lSheet').hidden)renderLists()} async function refresh(){if(busy||!token)return;for(const x of ['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
 
 
 // ---------- form ----------
@@ -796,7 +859,7 @@ if(e&&e.worker)$('fWorker').value=e.worker;
 $('fDue').value=e&&(+e.due||0)?e.due:'';$('fPdir').value=e&&e.type==='payment'?(e.dir||'in'):'in';
 $('fFor').value=e&&e.type==='salary'?(e.forMonth||String(e.date).slice(0,7)):wm();$('fAmt').dataset.touched=e?'1':'';if(!e)suggestAmt();
 $('parties').innerHTML=[...new Set(entries.map(x=>x.party).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
-if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode; $('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
+if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode;$('seg').hidden=advMode; $('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
 }
 const close=()=>{$('sheet').hidden=true};
 function suggestAmt(){if(editId||advMode||curType!=='salary'||$('fAmt').dataset.touched)return;const w=workers.find(x=>x.name===$('fWorker').value);if(!w)return;const c=wCalc(w,$('fFor').value||wm());$('fAmt').value=c.left>0?Math.round(c.left*100)/100:''}
@@ -834,7 +897,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
 $('seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setType(b.dataset.t)});
 $('fab').addEventListener('click',()=>openForm(null));
 const openRow=ev=>{const r=ev.target.closest('.row[data-id]');if(r){const e=entries.find(x=>x.id===r.dataset.id);if(e)openForm(e)}};
-for(const id of ['list','cList']){$(id).addEventListener('click',openRow);$(id).addEventListener('keydown',ev=>{if(ev.key==='Enter')openRow(ev)})}
+for(const id of ['list','cList','hList']){$(id).addEventListener('click',openRow);$(id).addEventListener('keydown',ev=>{if(ev.key==='Enter')openRow(ev)})}
 let wId=null,wPhoto;
 const kRateKey={daily:'rateD',piece:'rateP',monthly:'rateM'};
 function wAvDraw(){const w=workers.find(x=>x.id===wId);
@@ -849,25 +912,28 @@ function openW(w){wId=w?w.id:null;wPhoto=undefined;$('wTitle').textContent=w?t('
 $('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';
 $('wfJoin').value=w&&w.joined?w.joined:(w?'':today());$('wfJob').value=w&&w.job?w.job:'';$('wfPhone').value=w&&w.phone?w.phone:'';
 $('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';$('wlNote').value='';$('wlRate').value=w?(lastRate(w)||''):'';$('wlUnit').value=w&&w.kind==='piece'?(w.unit||''):'';
-wAvDraw();kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
+$('wHAv').innerHTML='';$('wTabs').hidden=!w;wTab(w?(owner?0:1):3,1);wAvDraw();kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
 const dUnits=()=>[...new Set([t('days')].concat(workers.map(x=>x.unit||'')).concat(work.map(x=>x.unit||'')).filter(Boolean))];
 function fillUnits(){$('dunits').innerHTML=dUnits().map(u=>`<option value="${esc(u)}">`).join('')}
 function renderWSheet(){if(!wId)return;const w=workers.find(x=>x.id===wId);if(!w){$('wSheet').hidden=true;return}
 const m=wm(),c=wCalc(w,m),unit=w.kind==='piece'?(w.unit||''):t('days'),mm=t('months')[+m.slice(5)-1]+' '+m.slice(0,4);
-wAvDraw();
+wAvDraw();$('wHAv').innerHTML=avatar(w,'av');$('wTitle').textContent=w.name+(owner&&c.left>0?' · '+t('left')+' '+inr(c.left):'');
 $('wMonthT').textContent=t('monthOf')+': '+mm;
 const dc=dayCount(w.id,m);
 $('wSum').innerHTML=`${t('daysOn')}: <b class="num">${dc.on}</b> · ${t('daysOff')}: <b class="num">${dc.off}</b><br>`
 +(w.kind==='monthly'||!c.sum?'':`${t('worked')}: <b class="num">${esc(c.sum)}</b><br>`)
 +`${t('earned')}: <b class="num">${inr(c.earned)}</b> · ${t('paid')}: <b class="num">${inr(c.paid)}</b><br>${c.left<0?t('excess'):t('left')}: <b class="num">${inr(Math.abs(c.left))}</b>`
 +(w.joined?`<br>${esc(String(w.joined).split('-').reverse().join('-'))} ${t('sinceJoin')}`:'');
-$('wPay').textContent=t('payNow')+(c.left>0?' ('+inr(c.left)+')':'');$('wPay').hidden=false;renderWAdv(w);renderWAdv(w);
+$('wPay').textContent=t('payNow')+(c.left>0?' ('+inr(c.left)+')':'');$('wPay').hidden=false;renderWAdv(w);
 const rows=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 $('wLog').innerHTML=rows.length?rows.map(x=>{
-const what=x.off?`<b class="give">${t('offDay')}</b>`:`<b class="num">${x.qty} ${esc(rowUnit(x,w))}</b> × ${inr(rowRate(x,w))} = <b class="num">${inr((+x.qty||0)*rowRate(x,w))}</b>`;
+const what=x.off?`<b class="give">${t('offDay')}</b>`:`<b class="num">${x.qty} ${esc(rowUnit(x,w))}</b><span class="mny"> × ${inr(rowRate(x,w))} = <b class="num">${inr((+x.qty||0)*rowRate(x,w))}</b></span>`;
 return `<div class="lrow"><span>${esc(String(x.date).split('-').reverse().join('-'))} · ${what}${x.note?' · '+esc(x.note):''}</span><button type="button" data-d="${esc(x.id)}">${t('del')}</button></div>`}).join(''):`<div class="empty">${t('noLog')}</div>`}
-function renderWAdv(w){const a=advLeft(w),ls=entries.filter(e=>e.type==='salary'&&e.worker===w.name&&(isAdv(e)||isCut(e))).sort((x,y)=>String(y.date).localeCompare(String(x.date))||(+y.at||0)-(+x.at||0)); $('wAdv').hidden=!ls.length;if(!ls.length)return; $('wAdv').innerHTML=`${t('advLeft')}: <b class="num ${a>0?'give':''}">${inr(a)}</b>`+ls.slice(0,6).map(e=>`<div class="lrow"><span>${esc(String(e.date).split('-').reverse().join('-'))} · ${isAdv(e)?t('advGiven'):t('advCut')}</span><b class="num ${isAdv(e)?'give':'get'}">${inr(+e.amount||0)}</b></div>`).join('')} $('wAdvBtn').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(!w)return;$('wSheet').hidden=true;curType='salary';openForm.adv=true;openForm(null);$('fWorker').value=w.name}); let sW=null; function openSettle(w){sW=w.id;$('sCut').value='';$('sErr').textContent='';$('sMode').innerHTML=$('fMode').innerHTML;$('sMode').value='cash';$('sSheet').hidden=false;renderSettle()} function settleNums(){const w=workers.find(x=>x.id===sW);if(!w)return null;const m=wm(),c=wCalc(w,m),a=advLeft(w),left=Math.max(0,c.left),raw=Math.max(0,parseFloat($('sCut').value)||0); return{w:w,m:m,c:c,a:a,left:left,raw:raw,cut:Math.min(raw,a,left),ok:raw<=Math.min(a,left)+0.001}} function renderSettle(){const n=settleNums();if(!n){$('sSheet').hidden=true;return} $('sTitle').textContent=t('settle')+': '+n.w.name; $('sSum').innerHTML=`${t('earned')}: <b class="num">${inr(n.c.earned)}</b> · ${t('paid')}: <b class="num">${inr(n.c.paid)}</b><br>${t('left')}: <b class="num">${inr(n.left)}</b><br>${t('advLeft')}: <b class="num ${n.a>0?'give':''}">${inr(n.a)}</b>`; $('sPay').innerHTML=`${t('cutNow')}: <b class="num">${inr(n.cut)}</b> · ${t('advAfter')}: <b class="num">${inr(n.a-n.cut)}</b><br>${t('payOut')}: <b class="num give">${inr(n.left-n.cut)}</b>`} $('sCut').addEventListener('input',()=>{$('sErr').textContent='';renderSettle()}); $('sClose').addEventListener('click',()=>{$('sSheet').hidden=true}); $('sSheet').addEventListener('click',ev=>{if(ev.target.id==='sSheet')$('sSheet').hidden=true}); $('wSettle').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(w)openSettle(w)}); $('sGo').addEventListener('click',async()=>{if(busy)return;const n=settleNums();if(!n)return; if(!n.ok){$('sErr').textContent=t('errCut');return} const pay=Math.round((n.left-n.cut)*100)/100;if(!(pay>0)&&!(n.cut>0)){$('sErr').textContent=t('nothingLeft');return} const base={type:'salary',date:today(),party:'',note:'',mode:$('sMode').value||'cash',dir:'',chqNo:'',bank:'',status:'',by:'',at:Date.now(),editedBy:'',due:0,worker:n.w.name,forMonth:n.m}; const nid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),rows=[]; if(pay>0)rows.push(Object.assign({},base,{id:nid(),amount:pay,cat:''})); if(n.cut>0)rows.push(Object.assign({},base,{id:nid(),amount:n.cut,cat:'advcut',mode:'cash'})); busy=true;$('sGo').disabled=true;$('sErr').textContent=''; try{let d;for(const r of rows)d=await call('saveEntry',r);busy=false;$('sSheet').hidden=true;$('wSheet').hidden=true;take(d);toast(t('saved'))} catch(err){$('sErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false;$('sGo').disabled=false}}); $('wAdd').addEventListener('click',()=>openW(null));
-function openDay(){$('daP').value='';$('daI').value='';$('dDate').value=today();$('dErr').textContent='';$('dSheet').hidden=false;renderDay()} const dpNames=()=>[...new Set(parties.filter(p=>p.active).map(p=>p.name).concat(job.filter(j=>j.kind==='vyapari').map(jname).filter(Boolean)))].sort((a,b)=>a.localeCompare(b)); const dpItems=()=>items.filter(i=>i.active).map(i=>i.name).sort((a,b)=>a.localeCompare(b)); const rateOf=(p,i)=>rates.find(r=>r.party===p&&r.item===i)||null; const itemUnitOf=n=>{const i=items.find(x=>x.name===n);return i?i.unit:''}; function optsHtml(list,val,ph){const l=val&&!list.includes(val)?list.concat([val]):list; return `<option value="">${esc(ph)}</option>`+l.map(n=>`<option value="${esc(n)}"${n===val?' selected':''}>${esc(n)}</option>`).join('')+`<option value="__new">+ ${esc(t('newAdd'))}</option>`} function lastLineOf(w){const r=work.filter(x=>x.wid===w.id&&(x.party||x.item)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0))[0];return r||null}
+function renderWAdv(w){const a=advLeft(w),ls=entries.filter(e=>e.type==='salary'&&e.worker===w.name&&(isAdv(e)||isCut(e))).sort((x,y)=>String(y.date).localeCompare(String(x.date))||(+y.at||0)-(+x.at||0)); $('wAdv').hidden=false;if(!ls.length){$('wAdv').textContent=t('noAdv');return}
+$('wAdv').innerHTML=`${t('advLeft')}: <b class="num ${a>0?'give':''}">${inr(a)}</b>`+ls.slice(0,6).map(e=>`<div class="lrow"><span>${esc(String(e.date).split('-').reverse().join('-'))} · ${isAdv(e)?t('advGiven'):t('advCut')}</span><b class="num ${isAdv(e)?'give':'get'}">${inr(+e.amount||0)}</b></div>`).join('')}
+$('wAdvBtn2').addEventListener('click',()=>$('wAdvBtn').click());
+$('wAdvBtn').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(!w)return;$('wSheet').hidden=true;curType='salary';openForm.adv=true;openForm(null);$('fWorker').value=w.name}); let sW=null; function openSettle(w){sW=w.id;$('sCut').value='';$('sErr').textContent='';$('sMode').innerHTML=$('fMode').innerHTML;$('sMode').value='cash';$('sSheet').hidden=false;renderSettle()} function settleNums(){const w=workers.find(x=>x.id===sW);if(!w)return null;const m=wm(),c=wCalc(w,m),a=advLeft(w),left=Math.max(0,c.left),raw=Math.max(0,parseFloat($('sCut').value)||0); return{w:w,m:m,c:c,a:a,left:left,raw:raw,cut:Math.min(raw,a,left),ok:raw<=Math.min(a,left)+0.001}} function renderSettle(){const n=settleNums();if(!n){$('sSheet').hidden=true;return} $('sTitle').textContent=t('settle')+': '+n.w.name; $('sSum').innerHTML=`${t('earned')}: <b class="num">${inr(n.c.earned)}</b> · ${t('paid')}: <b class="num">${inr(n.c.paid)}</b><br>${t('left')}: <b class="num">${inr(n.left)}</b><br>${t('advLeft')}: <b class="num ${n.a>0?'give':''}">${inr(n.a)}</b>`; $('sPay').innerHTML=`${t('cutNow')}: <b class="num">${inr(n.cut)}</b> · ${t('advAfter')}: <b class="num">${inr(n.a-n.cut)}</b><br>${t('payOut')}: <b class="num give">${inr(n.left-n.cut)}</b>`} $('sCut').addEventListener('input',()=>{$('sErr').textContent='';renderSettle()}); $('sClose').addEventListener('click',()=>{$('sSheet').hidden=true}); $('sSheet').addEventListener('click',ev=>{if(ev.target.id==='sSheet')$('sSheet').hidden=true}); $('wSettle').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(w)openSettle(w)}); $('sGo').addEventListener('click',async()=>{if(busy)return;const n=settleNums();if(!n)return; if(!n.ok){$('sErr').textContent=t('errCut');return} const pay=Math.round((n.left-n.cut)*100)/100;if(!(pay>0)&&!(n.cut>0)){$('sErr').textContent=t('nothingLeft');return} const base={type:'salary',date:today(),party:'',note:'',mode:$('sMode').value||'cash',dir:'',chqNo:'',bank:'',status:'',by:'',at:Date.now(),editedBy:'',due:0,worker:n.w.name,forMonth:n.m}; const nid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),rows=[]; if(pay>0)rows.push(Object.assign({},base,{id:nid(),amount:pay,cat:''})); if(n.cut>0)rows.push(Object.assign({},base,{id:nid(),amount:n.cut,cat:'advcut',mode:'cash'})); busy=true;$('sGo').disabled=true;$('sErr').textContent=''; try{let d;for(const r of rows)d=await call('saveEntry',r);busy=false;$('sSheet').hidden=true;$('wSheet').hidden=true;take(d);toast(t('saved'))} catch(err){$('sErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false;$('sGo').disabled=false}}); $('wAdd').addEventListener('click',()=>openW(null));
+function openDay(){go('day')} const dpNames=()=>[...new Set(parties.filter(p=>p.active).map(p=>p.name).concat(job.filter(j=>j.kind==='vyapari').map(jname).filter(Boolean)))].sort((a,b)=>a.localeCompare(b)); const dpItems=()=>items.filter(i=>i.active).map(i=>i.name).sort((a,b)=>a.localeCompare(b)); const rateOf=(p,i)=>rates.find(r=>r.party===p&&r.item===i)||null; const itemUnitOf=n=>{const i=items.find(x=>x.name===n);return i?i.unit:''}; function optsHtml(list,val,ph){const l=val&&!list.includes(val)?list.concat([val]):list; return `<option value="">${esc(ph)}</option>`+l.map(n=>`<option value="${esc(n)}"${n===val?' selected':''}>${esc(n)}</option>`).join('')+`<option value="__new">+ ${esc(t('newAdd'))}</option>`} function lastLineOf(w){const r=work.filter(x=>x.wid===w.id&&(x.party||x.item)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0))[0];return r||null}
 function lineBox(w,x){
 const last=x?null:lastLineOf(w); const pv=x?(x.party||''):(last?last.party:''),iv=x?(x.item||''):(last?last.item:''); const rt=rateOf(pv,iv); const u=x&&x.unit?x.unit:(x?'':(rt&&itemUnitOf(iv))||(w.kind==='piece'?(w.unit||''):''));
 const q=x&&(+x.qty||0)>0?String(+x.qty):'';
@@ -907,7 +973,8 @@ if(w)el.querySelector('.dlines').insertAdjacentHTML('beforeend',lineBox(w,null))
 const b=ev.target.closest('.seg3 button');if(!b)return;
 const el=b.closest('.drow'),box=el.querySelector('.dq'),ub=el.querySelector('.du');
 box.value=String(parseFloat(box.value)||0)===b.dataset.q?'':b.dataset.q;if(ub)ub.value='';dTags()});
-$('dList').addEventListener('input',ev=>{const c=ev.target.classList;if(c.contains('dq'))dTags(); if(c.contains('dr')||c.contains('dpr')||c.contains('du')){delete ev.target.dataset.auto} if(c.contains('dq')||c.contains('dr')||c.contains('dpr'))lineSum(ev.target.closest('.dline'))}); function newFrom(sel,tab){const v=sel.value;if(v==='__new'){sel.value=sel.dataset.prev||'';openLists(tab);return true}sel.dataset.prev=v;return false} $('dList').addEventListener('change',ev=>{const c=ev.target.classList; if(c.contains('dp')){if(!newFrom(ev.target,'party'))lineRate(ev.target.closest('.dline'),true)} else if(c.contains('di')){if(!newFrom(ev.target,'item'))lineRate(ev.target.closest('.dline'),true)}}); $('daP').addEventListener('change',()=>{if($('daP').value==='__new'){$('daP').value='';openLists('party')}}); $('daI').addEventListener('change',()=>{if($('daI').value==='__new'){$('daI').value='';openLists('item')}}); $('daGo').addEventListener('click',()=>{const p=$('daP').value,i=$('daI').value;if(!p||!i){$('dErr').textContent=t('errBoth');return}$('dErr').textContent=''; for(const L of document.querySelectorAll('#dList .dline')){const lp=L.querySelector('.dp'),li=L.querySelector('.di'); if(lp.value===''&&li.value===''){lp.value=p;li.value=i;lp.dataset.prev=p;li.dataset.prev=i;lineRate(L,false)}}});
+$('dList').addEventListener('change',()=>{dayDirty=true});
+$('dList').addEventListener('input',ev=>{dayDirty=true;const c=ev.target.classList;if(c.contains('dq'))dTags(); if(c.contains('dr')||c.contains('dpr')||c.contains('du')){delete ev.target.dataset.auto} if(c.contains('dq')||c.contains('dr')||c.contains('dpr'))lineSum(ev.target.closest('.dline'))}); function newFrom(sel,tab){const v=sel.value;if(v==='__new'){sel.value=sel.dataset.prev||'';openLists(tab);return true}sel.dataset.prev=v;return false} $('dList').addEventListener('change',ev=>{const c=ev.target.classList; if(c.contains('dp')){if(!newFrom(ev.target,'party'))lineRate(ev.target.closest('.dline'),true)} else if(c.contains('di')){if(!newFrom(ev.target,'item'))lineRate(ev.target.closest('.dline'),true)}}); $('daP').addEventListener('change',()=>{if($('daP').value==='__new'){$('daP').value='';openLists('party')}}); $('daI').addEventListener('change',()=>{if($('daI').value==='__new'){$('daI').value='';openLists('item')}}); $('daGo').addEventListener('click',()=>{const p=$('daP').value,i=$('daI').value;if(!p||!i){$('dErr').textContent=t('errBoth');return}$('dErr').textContent=''; for(const L of document.querySelectorAll('#dList .dline')){const lp=L.querySelector('.dp'),li=L.querySelector('.di'); if(lp.value===''&&li.value===''){lp.value=p;li.value=i;lp.dataset.prev=p;li.dataset.prev=i;lineRate(L,false)}}});
 $('dSave').addEventListener('click',async()=>{
 if(busy)return;const d=$('dDate').value||today();
 const rows=[];
@@ -919,7 +986,7 @@ unit:L.querySelector('.du')?L.querySelector('.du').value.trim():'',
 rate:L.querySelector('.dr')?parseFloat(L.querySelector('.dr').value)||0:0,
 note:L.querySelector('.dn').value.trim(),off:''})}
 busy=true;$('dErr').textContent='';
-try{const r=await call('saveDay',rows);busy=false;take(r);renderDay();toast(t('savedAll'))}
+try{const r=await call('saveDay',rows);busy=false;take(r);dayDirty=false;renderDay();toast(t('savedAll'))}
 catch(err){$('dErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 $('wList').addEventListener('click',ev=>{const r=ev.target.closest('.row[data-w]');if(!r)return;const w=workers.find(x=>x.id===r.dataset.w);if(w)openW(w)});
 $('wList').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.click()});
@@ -963,15 +1030,106 @@ if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent=t('sure');return}
 busy=true;try{const d=await call('deleteWork',b.dataset.d);busy=false;take(d);toast(t('deleted'))}catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 $('wPay').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(!w)return;const m=wm();$('wSheet').hidden=true;curType='salary';openForm(null);$('fWorker').value=w.name;$('fFor').value=m;$('fAmt').dataset.touched='';suggestAmt()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$('wSheet').hidden=true});
-for(const b of document.querySelectorAll('.tab:not(.tabx)'))b.addEventListener('click',()=>{view=b.dataset.v; for(const x of document.querySelectorAll('.tab:not(.tabx)'))x.setAttribute('aria-selected',x===b);
-
-for(const [v,id] of [['all','vAll'],['parties','vParties'],['workers','vWorkers'],['job','vJob'],['cheques','vCheques']])$(id).hidden=view!==v});
+// ---------- two sides: worker side is open, owner side needs the owner PIN ----------
+const SECT={home:'vHome',parties:'vParties',workers:'vWorkers',job:'vJob',more:'vMore',all:'vAll',cheques:'vCheques',day:'vDay'};
+const NAVOF={all:'more',cheques:'more',day:'workers'};
+const OWNV=['home','parties','job','more','all','cheques'];
+function go(v){if(!owner&&OWNV.includes(v))v='day';view=v;
+for(const k in SECT)$(SECT[k]).hidden=k!==v;
+if(v==='day'){$('daP').value='';$('daI').value='';if(!$('dDate').value)$('dDate').value=today();$('dErr').textContent='';dayDirty=false;renderDay()}
+$('fab').hidden=!(owner&&(v==='home'||v==='all'));
+renderNav();scrollTo(0,0)}
+const IC={home:'M5 12l-2 0l9 -9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6',
+parties:'M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0 -3 -3.85',
+workers:'M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M6 21v-2a4 4 0 0 1 4 -4h4M15 19l2 2l4 -4',
+job:'M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2zM8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0',
+more:'M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
+day:'M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM16 3v4M8 3v4M4 11h16M9 16l2 2l4 -4',
+lock:'M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2zM11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M8 11v-4a4 4 0 1 1 8 0v4'};
+let navSig='';
+function renderNav(){
+document.body.classList.toggle('ws',!owner);
+$('hTitle').hidden=owner;$('hOwn').hidden=!owner;$('eye').hidden=!owner;$('mon').hidden=!owner;$('lockBtn').hidden=!owner;
+$('eye').textContent=t(hideAmt?'eyeShow':'eyeHide');
+const sig=(owner?'o':'w')+L;
+if(sig!==navSig){navSig=sig;
+const it=owner?[['home','navHome'],['parties','navParty'],['workers','navW'],['job','navJob'],['more','navMore']]:[['day','navDay'],['workers','navW'],['lock','navOwner']];
+$('nav').style.gridTemplateColumns='repeat('+it.length+',minmax(0,1fr))';
+$('nav').innerHTML=it.map(([v,k])=>`<button type="button" class="nb" data-v="${v}"><svg viewBox="0 0 24 24"><path d="${IC[v]}"/></svg><span>${esc(t(k))}</span></button>`).join('')}
+const cur=NAVOF[view]||view;
+for(const b of $('nav').children)b.setAttribute('aria-selected',String(b.dataset.v===cur))}
+$('nav').addEventListener('click',ev=>{const b=ev.target.closest('.nb');if(!b)return;
+if(b.dataset.v==='lock'){openLock(()=>go('home'));return}go(b.dataset.v)});
+for(const b of document.querySelectorAll('#vMore [data-m]'))b.addEventListener('click',()=>{const m=b.dataset.m;
+if(m==='rep')$('repBtn').click();else if(m==='fix')$('fixBtn').click();else go(m)});
+$('hAddB').addEventListener('click',()=>openForm(null));
+$('hDayB').addEventListener('click',()=>go('day'));
+$('eye').addEventListener('click',()=>{hideAmt=!hideAmt;try{localStorage.setItem('khata-show',hideAmt?'0':'1')}catch(_){}render()});
+$('lockBtn').addEventListener('click',()=>lockNow());
+function lockNow(){owner=false;month=today().slice(0,7);
+for(const x of ['sheet','wSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet','kSheet'])$(x).hidden=true;
+render();go('day')}
+// worker sheet tabs: Account and Advance hold money, so they ask for the owner PIN
+function wTab(i,force){
+if(!owner&&(i===0||i===2)&&!force){openLock(()=>{renderWSheet();wTab(i,1)});return}
+for(let k=0;k<4;k++)$('wt'+k).hidden=k!==i;
+for(const b of $('wTabs').children)b.setAttribute('aria-pressed',String(+b.dataset.w===i))}
+$('wTabs').addEventListener('click',ev=>{const b=ev.target.closest('button[data-w]');if(b)wTab(+b.dataset.w)});
+// ---------- owner PIN (kept only as a hash on this phone) ----------
+const PK='khata-pin',TK='khata-ptry';
+async function sha(x){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(_){let h=5381;for(const c of x)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h}}
+const pinKey=p=>'kh|'+meName+'|'+p;
+async function setPin(p){try{localStorage.setItem(PK,await sha(pinKey(p)))}catch(_){}}
+const hasPin=()=>{try{return !!localStorage.getItem(PK)}catch(_){return false}};
+async function pinMatch(p){try{return localStorage.getItem(PK)===await sha(pinKey(p))}catch(_){return false}}
+const tryObj=()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')}catch(_){return {}}};
+const waitLeft=()=>Math.max(0,Math.ceil(((tryObj().u||0)-Date.now())/1000));
+function badTry(){const o=tryObj();o.n=(o.n||0)+1;if(o.n%3===0)o.u=Date.now()+(o.n>=6?300000:60000);try{localStorage.setItem(TK,JSON.stringify(o))}catch(_){}}
+let kBuf='',lockCb=null,lastAct=Date.now();
+function kDraw(){$('kDots').innerHTML=Array.from({length:Math.max(4,kBuf.length)},(_,i)=>`<i class="${i<kBuf.length?'f':''}"></i>`).join('')}
+function openLock(cb){lockCb=cb||null;kBuf='';kDraw();$('kErr').textContent='';$('kErr2').textContent='';const sp=!hasPin();$('kPinBox').hidden=sp;$('kSetup').hidden=!sp;$('kTitle').textContent=sp?t('pinSetT'):t('pinT');$('kPhone').value='';$('kPin2').value='';$('kSheet').hidden=false}
+function kUnlock(){owner=true;lastAct=Date.now();$('kSheet').hidden=true;try{localStorage.removeItem(TK)}catch(_){}render();const cb=lockCb;lockCb=null;if(cb)cb()}
+async function kTry(auto){
+if(waitLeft()>0){$('kErr').textContent=t('pinWait')+' '+waitLeft()+' '+t('secs');kBuf='';kDraw();return}
+if(kBuf.length<4)return;
+if(await pinMatch(kBuf)){kBuf='';kUnlock();return}
+if(!auto||kBuf.length>=6){badTry();$('kErr').textContent=t('pinBad');kBuf='';kDraw()}}
+for(const k of ['1','2','3','4','5','6','7','8','9','','0','⌫']){const b=document.createElement('button');b.type='button';b.textContent=k;if(!k)b.style.visibility='hidden';
+b.addEventListener('click',()=>{if(k==='⌫')kBuf=kBuf.slice(0,-1);else if(kBuf.length<6)kBuf+=k;$('kErr').textContent='';kDraw();if(k!=='⌫')kTry(true)});$('kPad').appendChild(b)}
+$('kOk').addEventListener('click',()=>kTry(false));
+for(const id of ['kClose','kClose2'])$(id).addEventListener('click',()=>{$('kSheet').hidden=true});
+$('kSheet').addEventListener('click',ev=>{if(ev.target.id==='kSheet')$('kSheet').hidden=true});
+$('kSetGo').addEventListener('click',async()=>{$('kErr2').textContent='';
+try{const r=await raw('login',$('kPhone').value,$('kPin2').value);
+if(!r||!r.user||r.user.name!==meName)throw new Error('PIN');
+await setPin($('kPin2').value);kUnlock()}
+catch(err){const k=String(err&&err.message||err).match(/NAME|PHONE|PIN|WRONG|TRIES|LOCKED/);$('kErr2').textContent=k?t('errs')[k[0]]:String(err&&err.message||err)}});
+for(const e of ['pointerdown','keydown','input'])addEventListener(e,()=>{lastAct=Date.now()},true);
+setInterval(()=>{if(owner&&Date.now()-lastAct>300000)lockNow()},15000);
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(owner&&hiddenAt&&Date.now()-hiddenAt>60000)lockNow()});
+// ---------- home: recent entries and the daily match ----------
+const dayStr=n=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function matchList(){
+const days=new Set([0,1,2,3,4,5,6].map(dayStr)),nk=v=>String(v||'').trim().toLowerCase(),map={};
+const add=(d,p,u,k,q)=>{const key=d+'|'+nk(p)+'|'+(nk(u)||'-');const o=map[key]=map[key]||{d:d,p:String(p).trim(),u:String(u||'').trim(),a:0,b:0};o[k]+=q};
+for(const j of job){const d=String(j.date).slice(0,10);if(j.dir==='ready'&&days.has(d)&&(+j.qty||0)>0)add(d,jname(j),j.unit,'a',+j.qty||0)}
+for(const x of work){const d=String(x.date).slice(0,10);if(!x.off&&x.party&&days.has(d)&&(+x.qty||0)>0&&String(x.unit||'').trim())add(d,x.party,x.unit,'b',+x.qty||0)}
+return Object.values(map).sort((x,y)=>y.d.localeCompare(x.d)||x.p.localeCompare(y.p))}
+const r3=v=>Math.round(v*1000)/1000;
+function renderHome(){
+if(!owner)return;
+const rows=entries.filter(e=>!isCut(e)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0)).slice(0,5);
+$('hList').innerHTML=rows.length?rows.map(rowHtml).join(''):`<div class="empty">${t('empty')}</div>`;
+const ms=matchList();
+$('hChk').innerHTML=ms.length?ms.map(o=>{const dt=o.d.slice(8,10)+' '+t('months')[+o.d.slice(5,7)-1].slice(0,3),u=o.u?' '+o.u:'',ok=o.a>0&&Math.abs(o.a-o.b)<0.001;
+const msg=ok?`<b class="num">${r3(o.a)}${esc(u)}</b>`:o.a===0?`${t('chkNoP')} · ${t('chkWk')} <b class="num">${r3(o.b)}${esc(u)}</b>`:o.b===0?`${t('chkNoW')} · ${t('chkParty')} <b class="num">${r3(o.a)}${esc(u)}</b>`:`${t('chkParty')} <b class="num">${r3(o.a)}</b> · ${t('chkWk')} <b class="num">${r3(o.b)}</b> · ${t('chkDiff')} <b class="num">${r3(Math.abs(o.a-o.b))}${esc(u)}</b>`;
+return `<div class="chk"><span>${esc(o.p)} · ${esc(dt)}<br><span class="s">${msg}</span></span><span class="chip ${ok?'good':'bad'}">${ok?t('chkOk'):t('chkDiff')}</span></div>`}).join(''):t('chkNone')}
 $('q').addEventListener('input',render);$('ft').addEventListener('change',render);
 $('mon').addEventListener('change',()=>{month=$('mon').value;render()});
 $('lang').addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem('khata-lang',L)}catch(_){}applyLang();$('status').textContent=loaded?t('hello')+' '+meName+' · '+t('synced'):t('loading')});
 
 let lTab='party',lEdit=null; function openLists(tab){lTab=tab||'party';lEdit=null;$('lErr').textContent='';$('lSheet').hidden=false;renderLists()} function call2(fn,a,b){return raw(fn,token,a,b).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})} function lErrMsg(err){const m=String(err&&err.message||err);return m.includes('EXISTS')?t('dupName'):t('errSave')+m} function renderLists(){ const tabs={party:'lTabP',item:'lTabI',rate:'lTabR'}; for(const b of $('lSeg').children){b.textContent=t(tabs[b.dataset.l]);b.setAttribute('aria-pressed',String(b.dataset.l===lTab))} $('lParty').hidden=lTab!=='party';$('lItem').hidden=lTab!=='item';$('lRate').hidden=lTab!=='rate'; $('lpSave').textContent=t('save');$('liSave').textContent=t('save'); const rowL=(kind,x,sub)=>`<div class="box lsr" data-k2="${kind}" data-id="${esc(x.id)}"><div><b style="font-size:16px">${esc(x.name)}</b><div class="s">${esc(sub)}</div></div>${x.active?'':`<span class="s">${t('closedTag')}</span>`}</div>`; const ls=a=>a.slice().sort((x,y)=>(y.active-x.active)||x.name.localeCompare(y.name)); $('lpList').innerHTML=parties.length?ls(parties).map(x=>rowL('party',x,x.phone)).join(''):`<div class="empty">${t('noParties')}</div>`; $('liList').innerHTML=items.length?ls(items).map(x=>rowL('item',x,x.unit)).join(''):`<div class="empty">${t('noItems')}</div>`; const pOn=lEdit&&lEdit.kind==='party'?parties.find(x=>x.id===lEdit.id):null,iOn=lEdit&&lEdit.kind==='item'?items.find(x=>x.id===lEdit.id):null; $('lpOff').hidden=!pOn;if(pOn)$('lpOff').textContent=t(pOn.active?'closeItem':'openItem'); $('liOff').hidden=!iOn;if(iOn)$('liOff').textContent=t(iOn.active?'closeItem':'openItem'); if(lTab==='rate'){const pv=$('lrP').value,iv=$('lrI').value; $('lrP').innerHTML=optsHtml(dpNames(),pv,t('pickParty')).replace(/<option value="__new">.*<\/option>/,''); $('lrI').innerHTML=optsHtml(dpItems(),iv,t('pickItem')).replace(/<option value="__new">.*<\/option>/,''); const g={};for(const r of rates)(g[r.party]=g[r.party]||[]).push(r); const ks=Object.keys(g).sort((a,b)=>a.localeCompare(b)); $('lrList').innerHTML=ks.length?ks.map(k=>`<div class="lgrp">${esc(k)}</div>`+g[k].sort((a,b)=>a.item.localeCompare(b.item)).map(r=>`<div class="box lsr" data-r="${esc(r.id)}"><b style="font-size:16px">${esc(r.item)}</b><span class="s">${t('pGives')} ${inr(r.prate)} · ${t('wGets')} ${inr(r.wrate)} · ${t('margin')} ${inr(r.prate-r.wrate)}</span></div>`).join('')).join(''):`<div class="empty">${t('noRates')}</div>`; rateSync()}} function rateSync(){const r=rateOf($('lrP').value,$('lrI').value);$('lrDel').hidden=!r;if(r){$('lrPr').value=r.prate;$('lrWr').value=r.wrate}} $('listBtn').addEventListener('click',()=>openLists('party')); $('lClose').addEventListener('click',()=>{$('lSheet').hidden=true}); $('lSheet').addEventListener('click',ev=>{if(ev.target.id==='lSheet')$('lSheet').hidden=true}); $('lSeg').addEventListener('click',ev=>{const b=ev.target.closest('button[data-l]');if(!b)return;lTab=b.dataset.l;lEdit=null;$('lErr').textContent='';renderLists()}); $('lSheet').addEventListener('click',ev=>{const r=ev.target.closest('.lsr');if(!r)return; if(r.dataset.r){const x=rates.find(q=>q.id===r.dataset.r);if(x){$('lrP').value=x.party;$('lrI').value=x.item;rateSync()}return} const kind=r.dataset.k2,id=r.dataset.id;lEdit={kind:kind,id:id}; if(kind==='party'){const x=parties.find(q=>q.id===id);$('lpName').value=x.name;$('lpPhone').value=x.phone} else{const x=items.find(q=>q.id===id);$('liName').value=x.name;$('liUnit').value=x.unit} renderLists()}); $('lrP').addEventListener('change',rateSync);$('lrI').addEventListener('change',rateSync); async function lSave(kind,o){if(busy)return;busy=true;$('lErr').textContent=''; try{const d=await call2('saveList',kind,o);busy=false;take(d);toast(t('saved'));return true} catch(err){$('lErr').textContent=lErrMsg(err)}finally{busy=false}} $('lpSave').addEventListener('click',async()=>{const name=$('lpName').value.trim();if(!name){$('lErr').textContent=t('errName');return} const cur=lEdit&&lEdit.kind==='party'?parties.find(x=>x.id===lEdit.id):null; if(await lSave('party',{id:cur?cur.id:'',name:name,phone:$('lpPhone').value,active:cur?cur.active:true})){lEdit=null;$('lpName').value='';$('lpPhone').value='';renderLists()}}); $('lpOff').addEventListener('click',async()=>{const cur=parties.find(x=>lEdit&&x.id===lEdit.id);if(!cur)return; if(await lSave('party',{id:cur.id,name:cur.name,phone:cur.phone,active:!cur.active})){lEdit=null;$('lpName').value='';$('lpPhone').value='';renderLists()}}); $('liSave').addEventListener('click',async()=>{const name=$('liName').value.trim();if(!name){$('lErr').textContent=t('errName');return} const cur=lEdit&&lEdit.kind==='item'?items.find(x=>x.id===lEdit.id):null; if(await lSave('item',{id:cur?cur.id:'',name:name,unit:$('liUnit').value,active:cur?cur.active:true})){lEdit=null;$('liName').value='';$('liUnit').value='';renderLists()}}); $('liOff').addEventListener('click',async()=>{const cur=items.find(x=>lEdit&&x.id===lEdit.id);if(!cur)return; if(await lSave('item',{id:cur.id,name:cur.name,unit:cur.unit,active:!cur.active})){lEdit=null;$('liName').value='';$('liUnit').value='';renderLists()}}); $('lrSave').addEventListener('click',async()=>{const p=$('lrP').value,i=$('lrI').value,pr=parseFloat($('lrPr').value)||0,wr=parseFloat($('lrWr').value)||0; if(!p||!i){$('lErr').textContent=t('errBoth');return}if(!(pr>0)||!(wr>0)){$('lErr').textContent=t('errRates');return}if(busy)return;busy=true;$('lErr').textContent=''; try{const d=await call2('saveRate',{party:p,item:i,prate:pr,wrate:wr});busy=false;take(d);toast(t('saved'))}catch(err){$('lErr').textContent=lErrMsg(err)}finally{busy=false}}); $('lrDel').addEventListener('click',async()=>{const r=rateOf($('lrP').value,$('lrI').value);if(!r||busy)return; if($('lrDel').dataset.sure!=='1'){$('lrDel').dataset.sure='1';$('lrDel').textContent=t('sure');return} $('lrDel').dataset.sure='';$('lrDel').textContent=t('rateDel');busy=true; try{const d=await call('deleteRate',r.id);busy=false;$('lrPr').value='';$('lrWr').value='';take(d);toast(t('deleted'))}catch(err){$('lErr').textContent=lErrMsg(err)}finally{busy=false}});  // phone's back key closes the open sheet instead of leaving the app
-const SHEETS=['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet'];
+const SHEETS=['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet','kSheet'];
 let navDepth=0,navBusy=false;
 const openSheets=()=>SHEETS.filter(id=>!$(id).hidden);
 function navSync(){if(navBusy)return;
@@ -986,7 +1144,7 @@ navBusy=true;navDepth=Math.max(0,navDepth-1);$(v[v.length-1]).hidden=true;
 setTimeout(()=>{navBusy=false},0)});
 
 function setAuth(m){aMode=m;for(const b of $('aSeg').children)b.setAttribute('aria-pressed',b.dataset.a===m);otpFor='';$('gOtp').hidden=true;$('gName').hidden=m!=='register';$('aTitle').textContent=m==='register'?t('aT2'):t('aT1');$('aGo').textContent=m==='register'?t('aSend'):t('aLogin');$('aErr').textContent=''}
-function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth');localStorage.removeItem('khata-data')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];fixed=[];parties=[];items=[];rates=[];for(const x of ['wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet'])$(x).hidden=true;loaded=false;render();$('auth').hidden=false}
+function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth');localStorage.removeItem('khata-data')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];fixed=[];parties=[];items=[];rates=[];for(const x of ['wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet'])$(x).hidden=true;loaded=false;owner=false;try{localStorage.removeItem('khata-pin');localStorage.removeItem('khata-ptry')}catch(_){}$('kSheet').hidden=true;render();go('day');$('auth').hidden=false}
 $('aSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setAuth(b.dataset.a)});
 $('aLang').addEventListener('click',()=>$('lang').click());
 $('logout').addEventListener('click',logout);
@@ -997,12 +1155,12 @@ if(aMode==='register'&&!otpFor){const s=await raw('register',$('aName').value,$(
 else if(aMode==='register')r=await raw('verifyOtp',otpFor,$('aOtp').value);
 else r=await raw('login',$('aPhone').value,$('aPin').value);
 token=r.token;meName=r.user.name;try{localStorage.setItem('khata-auth',JSON.stringify({token:token,name:meName}))}catch(_){}
-$('aPin').value='';$('auth').hidden=true;$('status').textContent=t('loading');refresh()}
+await setPin($('aPin').value);owner=true;$('aPin').value='';$('auth').hidden=true;go('home');$('status').textContent=t('loading');refresh()}
 catch(err){const k=String(err&&err.message||err).match(/NAME|PHONE|PIN|EXISTS|WRONG|EMAIL|NOTALLOWED|OTP|EXPIRED|TRIES|LOCKED/);if(k&&/EXPIRED|TRIES/.test(k[0])){otpFor='';$('gOtp').hidden=true;$('aGo').textContent=t('aSend')}$('aErr').textContent=k?t('errs')[k[0]]:String(err&&err.message||err)}
 finally{$('aGo').disabled=false}});
 try{const s=JSON.parse(localStorage.getItem('khata-auth')||'null');if(s&&s.token){token=s.token;meName=s.name||''}}catch(_){}
 $('status').textContent=t('loading');
-applyLang();
+applyLang();go('day');
 if(token){try{const c=JSON.parse(localStorage.getItem('khata-data')||'null');if(c&&c.entries){take(c);$('status').textContent=t('loading')}}catch(_){}refresh()}else $('auth').hidden=false;
 setInterval(refresh,20000); // pick up the partner's entries every 20 seconds
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
