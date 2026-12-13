@@ -104,6 +104,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 .chip.good{background:var(--in);color:#fff}.chip.bad{background:var(--out);color:#fff}
 .hbar{display:flex;gap:8px;margin:12px 0}
 .h3{margin:14px 0 6px;font-size:16px}
+.chps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chps button{border:1px solid var(--rule);background:var(--bg);border-radius:999px;min-height:38px;padding:0 12px;font-size:14px;cursor:pointer}
 </style>
 <meta name="theme-color" content="#9b1c22">
 <link rel="manifest" href="manifest.webmanifest">
@@ -206,7 +207,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <label for="fFor" data-k="forMonth"></label><input id="fFor" type="month"></div>
 <div id="gPay"><label for="fPdir" data-k="dueL2"></label><select id="fPdir"></select></div>
 <div id="gDue"><label for="fDue" class="lbl"><span data-k="dueL"></span><button type="button" class="mini" id="fDueAll" data-k="dueAll"></button></label><input id="fDue" type="number" inputmode="decimal" min="0" step="any"><p class="note" style="margin:4px 0 0" data-k="dueHelp"></p></div>
-<div id="gCat"><label for="fCat" class="lbl"><span data-k="cat"></span><button type="button" class="mini" id="catEdit" data-k="catEditBtn"></button></label><input id="fCat" list="cats"><datalist id="cats"></datalist></div>
+<div id="gCat"><label for="fCat" class="lbl"><span data-k="cat"></span><button type="button" class="mini" id="catEdit" data-k="catEditBtn"></button></label><input id="fCat" list="cats"><datalist id="cats"></datalist><div class="chps" id="fChips" hidden></div></div>
 <div id="gParty"><label for="fParty" data-k="party"></label><input id="fParty" list="parties"><datalist id="parties"></datalist></div>
 <div id="gChq">
 <div class="two">
@@ -458,8 +459,8 @@ listBtn:'Lists',listT:'Lists',lTabP:'Parties',lTabI:'Work / items',lTabR:'Rate l
 noteS:'What work today',addPhoto:'Photo',delPhoto:'Remove photo',joined:'Started on',jobW:'What work they do',phoneW:'Mobile',
 rateS:'Rate ₹',qtyS:'How much',unitS:'Unit',addLine:'+ Add another job',dayNote:'If someone did jobs at different rates on the same day, tap "+ Add another job" — each line carries its own rate.',daysOn:'Days worked',daysOff:'Absent',offDay:'Off',notCame:'did not come',savedAll:'Attendance saved',todayIs:'Today',notWritten:'nothing yet',errPhoto:'Photo not saved, pick a smaller one.',sinceJoin:'working since'});
 
-Object.assign(T.hi,{navHome:'होम',navParty:'पार्टी',navW:'कारीगर',navJob:'जॉब',navMore:'और',navDay:'हाज़िरी',navOwner:'मालिक',lockB:'लॉक',eyeShow:'दिखाओ',eyeHide:'छिपाओ',wtHisab:'हिसाब',wtDay:'हाज़िरी',wtAdv:'एडवांस',wtProf:'प्रोफ़ाइल',pinT:'मालिक का PIN डालो',pinSetT:'पहली बार: अपने लॉगिन का मोबाइल और PIN डालो',pinOk:'खोलो',pinBad:'गलत PIN',pinWait:'बहुत बार गलत PIN। रुकिए:',secs:'सेकंड',recentT:'हाल की एंट्री',chkT:'रोज़ का मिलान (पिछले 7 दिन)',chkNone:'मिलान के लिए अभी कोई काम नहीं है। पार्टी का काम जॉब वर्क में "तैयार हुआ" से भरें।',chkOk:'ठीक',chkDiff:'फ़र्क',chkParty:'पार्टी',chkWk:'कारीगर',chkNoP:'पार्टी का काम भरा नहीं',chkNoW:'कारीगर का काम भरा नहीं',hAdd:'+ नई एंट्री',hDay:'आज की हाज़िरी',noAdv:'अभी कोई एडवांस नहीं है।'});
-Object.assign(T.en,{navHome:'Home',navParty:'Parties',navW:'Workers',navJob:'Job work',navMore:'More',navDay:'Attendance',navOwner:'Owner',lockB:'Lock',eyeShow:'Show',eyeHide:'Hide',wtHisab:'Account',wtDay:'Attendance',wtAdv:'Advance',wtProf:'Profile',pinT:'Enter owner PIN',pinSetT:'First time: enter your login mobile and PIN',pinOk:'Open',pinBad:'Wrong PIN',pinWait:'Too many wrong tries. Wait:',secs:'sec',recentT:'Recent entries',chkT:'Daily match (last 7 days)',chkNone:'Nothing to match yet. Enter the party\'s work under Job work as "Finished".',chkOk:'OK',chkDiff:'Difference',chkParty:'Party',chkWk:'Workers',chkNoP:'Party work not entered',chkNoW:'Worker work not entered',hAdd:'+ New entry',hDay:'Today\'s attendance',noAdv:'No advance yet.'});
+Object.assign(T.hi,{navExp:'खर्च',expT:'खर्च लिखो',navHome:'होम',navParty:'पार्टी',navW:'कारीगर',navJob:'जॉब',navMore:'और',navDay:'हाज़िरी',navOwner:'मालिक',lockB:'लॉक',eyeShow:'दिखाओ',eyeHide:'छिपाओ',wtHisab:'हिसाब',wtDay:'हाज़िरी',wtAdv:'एडवांस',wtProf:'प्रोफ़ाइल',pinT:'मालिक का PIN डालो',pinSetT:'पहली बार: अपने लॉगिन का मोबाइल और PIN डालो',pinOk:'खोलो',pinBad:'गलत PIN',pinWait:'बहुत बार गलत PIN। रुकिए:',secs:'सेकंड',recentT:'हाल की एंट्री',chkT:'रोज़ का मिलान (पिछले 7 दिन)',chkNone:'मिलान के लिए अभी कोई काम नहीं है। पार्टी का काम जॉब वर्क में "तैयार हुआ" से भरें।',chkOk:'ठीक',chkDiff:'फ़र्क',chkParty:'पार्टी',chkWk:'कारीगर',chkNoP:'पार्टी का काम भरा नहीं',chkNoW:'कारीगर का काम भरा नहीं',hAdd:'+ नई एंट्री',hDay:'आज की हाज़िरी',noAdv:'अभी कोई एडवांस नहीं है।'});
+Object.assign(T.en,{navExp:'Expense',expT:'Write expense',navHome:'Home',navParty:'Parties',navW:'Workers',navJob:'Job work',navMore:'More',navDay:'Attendance',navOwner:'Owner',lockB:'Lock',eyeShow:'Show',eyeHide:'Hide',wtHisab:'Account',wtDay:'Attendance',wtAdv:'Advance',wtProf:'Profile',pinT:'Enter owner PIN',pinSetT:'First time: enter your login mobile and PIN',pinOk:'Open',pinBad:'Wrong PIN',pinWait:'Too many wrong tries. Wait:',secs:'sec',recentT:'Recent entries',chkT:'Daily match (last 7 days)',chkNone:'Nothing to match yet. Enter the party\'s work under Job work as "Finished".',chkOk:'OK',chkDiff:'Difference',chkParty:'Party',chkWk:'Workers',chkNoP:'Party work not entered',chkNoW:'Worker work not entered',hAdd:'+ New entry',hDay:'Today\'s attendance',noAdv:'No advance yet.'});
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
@@ -850,7 +851,7 @@ $('gDue').hidden=!(x==='income'||x==='expense');
 $('cats').innerHTML=catList(x).map(v=>`<option value="${esc(v)}">`).join('');}
 function catList(x){const own=cats.filter(c=>c.type===x).map(c=>c.name);
 return [...new Set((own.length?own:(CATS[x]||[])).concat(entries.filter(e=>e.type===x).map(e=>e.cat).filter(Boolean)))]}
-let advMode=false; function openForm(e){ advMode=e?isAdv(e):!!openForm.adv;openForm.adv=false;
+let advMode=false,expQuick=false; function openForm(e){ advMode=e?isAdv(e):!!openForm.adv;openForm.adv=false;expQuick=!e&&!owner&&!!openForm.quick;openForm.quick=false;
 editId=e?e.id:null;$('fTitle').textContent=e?t('editE'):t('newE');$('fDel').hidden=!e;$('fDel').textContent=t('del');$('fDel').dataset.sure='';$('fErr').textContent='';
 setType(e?e.type:curType);
 $('fAmt').value=e?e.amount:'';$('fDate').value=e?e.date:today();$('fCat').value=e&&e.cat||'';$('fParty').value=e&&e.party||'';
@@ -859,9 +860,14 @@ if(e&&e.worker)$('fWorker').value=e.worker;
 $('fDue').value=e&&(+e.due||0)?e.due:'';$('fPdir').value=e&&e.type==='payment'?(e.dir||'in'):'in';
 $('fFor').value=e&&e.type==='salary'?(e.forMonth||String(e.date).slice(0,7)):wm();$('fAmt').dataset.touched=e?'1':'';if(!e)suggestAmt();
 $('parties').innerHTML=[...new Set(entries.map(x=>x.party).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
-if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode;$('seg').hidden=advMode; $('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
+if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode;$('seg').hidden=advMode; $('catEdit').hidden=expQuick;$('fChips').hidden=!expQuick;
+if(expQuick){$('seg').hidden=true;$('gDue').hidden=true;$('fTitle').textContent=t('expT');
+$('parties').innerHTML=[...new Set(entries.filter(x=>x.type==='expense').map(x=>x.party).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+$('fChips').innerHTML=catList('expense').slice(0,8).map(v=>`<button type="button" data-v="${esc(v)}">${esc(String(v).split(' / ')[L==='hi'?0:1]||v)}</button>`).join('')}
+$('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
 }
 const close=()=>{$('sheet').hidden=true};
+$('fChips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)$('fCat').value=b.dataset.v});
 function suggestAmt(){if(editId||advMode||curType!=='salary'||$('fAmt').dataset.touched)return;const w=workers.find(x=>x.name===$('fWorker').value);if(!w)return;const c=wCalc(w,$('fFor').value||wm());$('fAmt').value=c.left>0?Math.round(c.left*100)/100:''}
 $('fAmt').addEventListener('input',()=>{$('fAmt').dataset.touched='1'});
 $('fDueAll').addEventListener('click',()=>{$('fDue').value=$('fAmt').value});
@@ -1045,6 +1051,7 @@ workers:'M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M6 21v-2a4 4 0 0 1 4 -4h4M15 19l2 2l4 
 job:'M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2zM8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0',
 more:'M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
 day:'M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM16 3v4M8 3v4M4 11h16M9 16l2 2l4 -4',
+exp:'M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2M9 7h6M9 11h6M9 15h4',
 lock:'M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2zM11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M8 11v-4a4 4 0 1 1 8 0v4'};
 let navSig='';
 function renderNav(){
@@ -1053,13 +1060,14 @@ $('hTitle').hidden=owner;$('hOwn').hidden=!owner;$('eye').hidden=!owner;$('mon')
 $('eye').textContent=t(hideAmt?'eyeShow':'eyeHide');
 const sig=(owner?'o':'w')+L;
 if(sig!==navSig){navSig=sig;
-const it=owner?[['home','navHome'],['parties','navParty'],['workers','navW'],['job','navJob'],['more','navMore']]:[['day','navDay'],['workers','navW'],['lock','navOwner']];
+const it=owner?[['home','navHome'],['parties','navParty'],['workers','navW'],['job','navJob'],['more','navMore']]:[['day','navDay'],['workers','navW'],['exp','navExp'],['lock','navOwner']];
 $('nav').style.gridTemplateColumns='repeat('+it.length+',minmax(0,1fr))';
 $('nav').innerHTML=it.map(([v,k])=>`<button type="button" class="nb" data-v="${v}"><svg viewBox="0 0 24 24"><path d="${IC[v]}"/></svg><span>${esc(t(k))}</span></button>`).join('')}
 const cur=NAVOF[view]||view;
 for(const b of $('nav').children)b.setAttribute('aria-selected',String(b.dataset.v===cur))}
 $('nav').addEventListener('click',ev=>{const b=ev.target.closest('.nb');if(!b)return;
-if(b.dataset.v==='lock'){openLock(()=>go('home'));return}go(b.dataset.v)});
+if(b.dataset.v==='lock'){openLock(()=>go('home'));return}
+if(b.dataset.v==='exp'){curType='expense';openForm.quick=true;openForm(null);return}go(b.dataset.v)});
 for(const b of document.querySelectorAll('#vMore [data-m]'))b.addEventListener('click',()=>{const m=b.dataset.m;
 if(m==='rep')$('repBtn').click();else if(m==='fix')$('fixBtn').click();else go(m)});
 $('hAddB').addEventListener('click',()=>openForm(null));
