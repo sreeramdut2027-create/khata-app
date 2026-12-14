@@ -247,6 +247,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <label for="wfKind" data-k="wKind"></label><select id="wfKind"></select>
 <div class="two"><div class="mny"><label for="wfRate" id="wfRateL"></label><input id="wfRate" type="number" inputmode="decimal" min="0" step="any"></div>
 <div id="gUnit"><label for="wfUnit" data-k="wUnit"></label><input id="wfUnit"></div></div>
+<div id="gMd"><label for="wfMd" data-k="mdays"></label><input id="wfMd" type="number" inputmode="numeric" min="1" max="31" step="1"><p class="note" style="margin:4px 0 0" data-k="mdaysNote"></p></div>
 <div class="two"><div><label for="wfJoin" data-k="joined"></label><input id="wfJoin" type="date"></div>
 <div><label for="wfPhone" data-k="phoneW"></label><input id="wfPhone" type="tel" inputmode="numeric"></div></div>
 <label for="wfType" data-k="wType"></label><select id="wfType"></select><div class="s" id="wAcno" style="margin-top:4px"></div>
@@ -598,10 +599,11 @@ for(const x of rows){const q=+x.qty||0;if(!(q>0))continue;const u=rowUnit(x,w);i
 return o.map(u=>m[u]+(u?' '+u:'')).join(' · ')}
 const wm=()=>month==='all'?today().slice(0,7):month;
 const rowRate=(x,w)=>(+x.rate||0)>0?(+x.rate||0):(+(w&&w.rate)||0);
+function monthEarn(w,m){const md=+w.mdays||30,on=dayCount(w.id,m).on;return Math.round(Math.min(+w.rate||0,(+w.rate||0)/md*on)*100)/100}
 function wCalc(w,m){m=m||wm();
 const rows=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(m));
 const qty=rows.reduce((a,x)=>a+(+x.qty||0),0);
-const earned=w.kind==='monthly'?(+w.rate||0):rows.reduce((a,x)=>a+rowPay(x,w),0);
+const earned=w.kind==='monthly'?monthEarn(w,m):rows.reduce((a,x)=>a+rowPay(x,w),0);
 const paid=entries.filter(e=>e.type==='salary'&&!isAdv(e)&&e.worker===w.name&&String(e.forMonth||e.date).startsWith(m)).reduce((a,e)=>a+(+e.amount||0),0);
 return{qty:qty,sum:qtySum(rows,w),earned:earned,paid:paid,left:earned-paid}}
 const advLeft=w=>Math.round(entries.filter(e=>e.type==='salary'&&e.worker===w.name).reduce((a,e)=>a+(isAdv(e)?(+e.amount||0):isCut(e)?-(+e.amount||0):0),0)*100)/100; function wDueAll(w){const ms=new Set([wm()]);work.filter(x=>x.wid===w.id).forEach(x=>ms.add(String(x.date).slice(0,7)));entries.filter(e=>e.type==='salary'&&e.worker===w.name&&e.forMonth).forEach(e=>ms.add(String(e.forMonth).slice(0,7)));let r=0;for(const m of ms){const l=wCalc(w,m).left;if(l>0)r+=l}return r} const kindLine=w=>w.kind==='monthly'?`${t('fixed')} ${inr(w.rate)}`:w.kind==='piece'?`${inr(w.rate)} / ${w.unit||'unit'}`:`${inr(w.rate)} / ${t('days').replace(/s$/,'')}`;
@@ -1017,11 +1019,12 @@ const p=wPhoto!==undefined?wPhoto:(w?pRead(w.id):'');
 $('wAv').innerHTML=p?`<img src="${esc(p)}" alt="">`:esc(String($('wfName').value||'?').slice(0,1));
 $('wDrop').hidden=!p}
 function kindUi(){const k=$('wfKind').value;$('wfRateL').textContent=t(kRateKey[k]);$('gUnit').hidden=k!=='piece';
+$('gMd').hidden=k!=='monthly';
 $('wlQtyL').textContent=t(k==='piece'?'qtyP':'qtyD');$('wQk').hidden=k!=='daily';$('gWlRate').hidden=k==='monthly';}
 function lastRate(w){const r=work.filter(x=>x.wid===w.id&&(+x.qty||0)>0&&!x.gp).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
 return r?rowRate(r,w):(+w.rate||0)}
 function openW(w){wId=w?w.id:null;wPhoto=undefined;$('wTitle').textContent=w?t('wTitleEdit'):t('wTitleNew');$('wErr').textContent='';
-$('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';
+$('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';$('wfMd').value=w&&w.mdays?w.mdays:30;
 $('wfJoin').value=w&&w.joined?w.joined:(w?'':today());$('wfJob').value=w&&w.job?w.job:'';$('wfPhone').value=w&&w.phone?w.phone:'';
 fillKT(w);$('wAcno').textContent=t('acNo')+': '+(w&&acOf(w)?acOf(w)+(w.left?' · '+t('leftOn')+' '+w.left:''):t('acAuto'));$('wfDel').hidden=!w;$('wfLeave').hidden=!w||!!w.left||!owner;$('wfLeave').dataset.sure='';$('wfLeave').textContent=t('leaveB');$('gLeave').hidden=$('wfLeave').hidden;$('wfLeftD').value=today();$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';$('wlNote').value='';$('wlRate').value=w?(lastRate(w)||''):'';$('wlUnit').value=w&&w.kind==='piece'?(w.unit||''):'';
 $('wHAv').innerHTML='';$('wTabs').hidden=!w;wTab(w?(owner?0:1):3,1);wAvDraw();kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
@@ -1050,8 +1053,8 @@ Object.assign(T.hi,{leaveB:'कारीगर छोड़ गया',leaveSure
 Object.assign(T.en,{leaveB:'Worker left',leaveSure:'Sure? Tap again (records are kept)',leftOn:'Left',leftT:'Workers who left',leftD:'Date left',leftNote:'left',delWsure:'Sure? ALL attendance records will be deleted. \"Worker left\" is safer'});
 const actW=()=>workers.filter(w=>!w.left),leftW=()=>workers.filter(w=>w.left),acOf=w=>w.acno||w.oacno||'';
 const acTag=w=>acOf(w)?`<span class="acn">${esc(acOf(w))}${w.left?' · '+esc(t('leftOn'))+' '+esc(w.left.slice(8,10)+'/'+w.left.slice(5,7)):''}</span>`:'';
-Object.assign(T.hi,{wtC:'कटिंग',wtT:'सिलाई',wtP:'पैकिंग',wtS:'सुपरवाइज़र',wtM:'मैनेजर',wtH:'सफाई वाला',wtE:'इलेक्ट्रीशियन',wtW:'कारीगर (पुराना)',wType:'काम का प्रकार',kPick:'— चुनें —',grpP:'Product कारीगर',grpG:'General कारीगर',errKT:'काम का प्रकार चुनें।',lotNeed:'{n} का लॉट नं. भरो',qtyNeed:'{n} के नग भरो',gPresent:'हाज़िर',gAbsent:'गैरहाज़िर',gProd:'+ Product काम',gGen:'(General)',noteS:'नोट (वैकल्पिक)',tGroup:'किस तरह का कारीगर',qtyP2:'नग',lotPayT:'कुल पे',gLineT:'Product काम'});
-Object.assign(T.en,{wtC:'Cutting',wtT:'Stitching',wtP:'Packing',wtS:'Supervisor',wtM:'Manager',wtH:'Safai (cleaner)',wtE:'Electrician',wtW:'Worker (old)',wType:'Work type',kPick:'— Choose —',grpP:'Product worker',grpG:'General worker',errKT:'Choose a work type.',lotNeed:'Enter the lot no. for {n}',qtyNeed:'Enter the pieces for {n}',gPresent:'Present',gAbsent:'Absent',gProd:'+ Product work',gGen:'(General)',noteS:'Note (optional)',tGroup:'Type of worker',qtyP2:'Pieces',lotPayT:'Total pay',gLineT:'Product work'});
+Object.assign(T.hi,{mdays:'महीने के कितने दिन (30 / 25)',mdaysNote:'सैलरी ÷ इन दिनों × हाज़िर दिन = अब तक की कमाई। रविवार की छुट्टी हो तो 25 रखें।',errMd:'महीने के दिन 1 से 31 के बीच डालें।',wtC:'कटिंग',wtT:'सिलाई',wtP:'पैकिंग',wtS:'सुपरवाइज़र',wtM:'मैनेजर',wtH:'सफाई वाला',wtE:'इलेक्ट्रीशियन',wtW:'कारीगर (पुराना)',wType:'काम का प्रकार',kPick:'— चुनें —',grpP:'Product कारीगर',grpG:'General कारीगर',errKT:'काम का प्रकार चुनें।',lotNeed:'{n} का लॉट नं. भरो',qtyNeed:'{n} के नग भरो',gPresent:'हाज़िर',gAbsent:'गैरहाज़िर',gProd:'+ Product काम',gGen:'(General)',noteS:'नोट (वैकल्पिक)',tGroup:'किस तरह का कारीगर',qtyP2:'नग',lotPayT:'कुल पे',gLineT:'Product काम'});
+Object.assign(T.en,{mdays:'Days in a month (30 / 25)',mdaysNote:'Salary ÷ these days × days present = earned so far. Use 25 if Sunday is a holiday.',errMd:'Enter days in month between 1 and 31.',wtC:'Cutting',wtT:'Stitching',wtP:'Packing',wtS:'Supervisor',wtM:'Manager',wtH:'Safai (cleaner)',wtE:'Electrician',wtW:'Worker (old)',wType:'Work type',kPick:'— Choose —',grpP:'Product worker',grpG:'General worker',errKT:'Choose a work type.',lotNeed:'Enter the lot no. for {n}',qtyNeed:'Enter the pieces for {n}',gPresent:'Present',gAbsent:'Absent',gProd:'+ Product work',gGen:'(General)',noteS:'Note (optional)',tGroup:'Type of worker',qtyP2:'Pieces',lotPayT:'Total pay',gLineT:'Product work'});
 const WT_BASE=[{l:'C',g:'P',item:'Cutting'},{l:'T',g:'P',item:'Stitching'},{l:'P',g:'P',item:'Packing'},{l:'S',g:'G'},{l:'M',g:'G'},{l:'H',g:'G'},{l:'E',g:'G'},{l:'W',g:''}];
 function wTypes(){const o=WT_BASE.map(x=>({l:x.l,g:x.g,item:x.item||'',n:t('wt'+x.l),b:1}));for(const c of cats)if(c.type==='wtype'){const p=String(c.name).split('|'),l=p[0];let g='G',n;if(p.length>2&&(p[1]==='P'||p[1]==='G')){g=p[1];n=p.slice(2).join('|')}else n=p.slice(1).join('|');if(l&&n&&!o.some(x=>x.l===l))o.push({l:l,g:g,item:g==='P'?n:'',n:n,id:c.id})}return o}
 const wKt=w=>wTypes().find(x=>x.l===(w&&w.ktype)&&x.g)||null;
@@ -1171,8 +1174,8 @@ $('wfCancel').addEventListener('click',()=>{$('wSheet').hidden=true});
 $('wSheet').addEventListener('click',ev=>{if(ev.target.id==='wSheet')$('wSheet').hidden=true});
 $('wfSave').addEventListener('click',async()=>{
 const name=$('wfName').value.trim(),kind=$('wfKind').value,rate=parseFloat($('wfRate').value);
-if(!name){$('wErr').textContent=t('errName');return}if(!wId&&!$('wfType').value){$('wErr').textContent=t('errKT');return}if(!(rate>0)){$('wErr').textContent=t('errRate');return}if(busy)return;
-const w={id:wId||('w'+Date.now().toString(36)),name:name,kind:kind,rate:rate,unit:kind==='piece'?$('wfUnit').value.trim():'',
+if(!name){$('wErr').textContent=t('errName');return}if(!wId&&!$('wfType').value){$('wErr').textContent=t('errKT');return}if(!(rate>0)){$('wErr').textContent=t('errRate');return}const md=parseInt($('wfMd').value,10);if(kind==='monthly'&&!(md>=1&&md<=31)){$('wErr').textContent=t('errMd');return}if(busy)return;
+const w={id:wId||('w'+Date.now().toString(36)),name:name,kind:kind,rate:rate,mdays:kind==='monthly'?md:'',unit:kind==='piece'?$('wfUnit').value.trim():'',
 wtype:(wId&&workers.find(x=>x.id===wId)||{}).wtype||'W',
 joined:$('wfJoin').value||'',job:$('wfJob').value.trim(),phone:$('wfPhone').value.trim()};
 if(!$('wfType').disabled)w.ktype=$('wfType').value;
