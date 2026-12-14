@@ -251,7 +251,8 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div><label for="wfPhone" data-k="phoneW"></label><input id="wfPhone" type="tel" inputmode="numeric"></div></div>
 <label for="wfType" data-k="wType"></label><select id="wfType"></select><div class="s" id="wAcno" style="margin-top:4px"></div>
 <label for="wfJob" data-k="jobW"></label><input id="wfJob">
-<div class="acts"><button class="pri" type="button" id="wfSave" data-k="save"></button><button class="del mny" type="button" id="wfDel" hidden></button></div>
+<div id="gLeave" hidden><label for="wfLeftD" data-k="leftD"></label><input id="wfLeftD" type="date"></div>
+<div class="acts"><button class="pri" type="button" id="wfSave" data-k="save"></button><button class="ghost mny" type="button" id="wfLeave" hidden></button><button class="del mny" type="button" id="wfDel" hidden></button></div>
 </div>
 <div id="wWork" hidden>
 <div id="wt0">
@@ -506,7 +507,7 @@ $('fPdir').innerHTML=[['in','gotMoney'],['out','gaveMoney']].map(([k,l])=>`<opti
 $('fChqSt').innerHTML=['pending','cleared','bounced'].map(k=>`<option value="${k}">${t('st')[k]}</option>`).join('');
 $('fMode').innerHTML=['cash','upi','bank','card'].map(k=>`<option value="${k}">${t('md')[k]}</option>`).join('');
 $('wfKind').innerHTML=['daily','piece','monthly'].map(k=>`<option value="${k}">${t({daily:'kDaily',piece:'kPiece',monthly:'kMonthly'}[k])}</option>`).join('');
-$('wfDel').textContent=t('delW');
+$('wfDel').textContent=t('delW');$('wfLeave').textContent=t('leaveB');
 for(const b of $('jSeg').children)b.textContent=t({out:'jOut',in:'jIn',pay:'jPay'}[b.dataset.d]);
 $('jWhoSeg').children[0].textContent=t('jKarB');$('jWhoSeg').children[1].textContent=t('jVyaB');
 $('xKind').children[0].textContent=t('fixExp');$('xKind').children[1].textContent=t('fixSal');
@@ -606,9 +607,9 @@ return{qty:qty,sum:qtySum(rows,w),earned:earned,paid:paid,left:earned-paid}}
 const advLeft=w=>Math.round(entries.filter(e=>e.type==='salary'&&e.worker===w.name).reduce((a,e)=>a+(isAdv(e)?(+e.amount||0):isCut(e)?-(+e.amount||0):0),0)*100)/100; function wDueAll(w){const ms=new Set([wm()]);work.filter(x=>x.wid===w.id).forEach(x=>ms.add(String(x.date).slice(0,7)));entries.filter(e=>e.type==='salary'&&e.worker===w.name&&e.forMonth).forEach(e=>ms.add(String(e.forMonth).slice(0,7)));let r=0;for(const m of ms){const l=wCalc(w,m).left;if(l>0)r+=l}return r} const kindLine=w=>w.kind==='monthly'?`${t('fixed')} ${inr(w.rate)}`:w.kind==='piece'?`${inr(w.rate)} / ${w.unit||'unit'}`:`${inr(w.rate)} / ${t('days').replace(/s$/,'')}`;
 function renderWorkers(){
 const cur=$('fWorker').value;
-$('fWorker').innerHTML=workers.length?workers.map(w=>`<option>${esc(w.name)}</option>`).join(''):`<option value="">${t('errW')}</option>`;
+$('fWorker').innerHTML=workers.length?actW().map(w=>`<option>${esc(w.name)}</option>`).join('')+(leftW().length?`<optgroup label="${esc(t('leftT'))}">`+leftW().map(w=>`<option value="${esc(w.name)}">${esc(w.name)} (${esc(t('leftNote'))})</option>`).join('')+'</optgroup>':''):`<option value="">${t('errW')}</option>`;
 if(cur)$('fWorker').value=cur;
-$('wList').innerHTML=workers.length?workers.map(w=>{
+$('wList').innerHTML=(actW().length?actW().map(w=>{
 const c=wCalc(w);
 const work_=w.kind==='monthly'?(owner?`${t('fixed')} ${inr(w.rate)}`:''):(c.sum||'');
 const right=!owner||(c.earned===0&&c.paid===0)?'':c.left>0?t('left')+' '+inr(c.left):c.left<0?t('excess')+' '+inr(-c.left):t('full');
@@ -616,7 +617,7 @@ const td=dayWord(w,today()),dc=dayCount(w.id,wm());
 const advM=Math.round(entries.filter(e=>e.type==='salary'&&isAdv(e)&&e.worker===w.name&&String(e.date).startsWith(wm())).reduce((a,e)=>a+(+e.amount||0),0)*100)/100,net=Math.round((c.left-advLeft(w))*100)/100;
 const l3=`<div class="s num"><span>${t('advW')} ${inr(advM)}</span> · <b${net>0?' style="color:var(--in)"':net<0?' style="color:var(--out)"':''}>${t('toPay')} ${net<0?'−':''}${inr(Math.abs(net))}</b></div>`;
 const sub=[td?t('todayIs')+': '+td:'',wKt(w)?wKt(w).n:'',w.job||'',work_,t('daysOn')+' '+dc.on+(dc.off?' · '+t('daysOff')+' '+dc.off:'')].filter(Boolean).join(' · ');
-return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}${w.acno?`<span class="acn">${esc(w.acno)}</span>`:''}</div><div class="s num">${esc(sub)}</div>${l3}</div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`;
+return `<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}${w.acno?`<span class="acn">${esc(w.acno)}</span>`:''}</div><div class="s num">${esc(sub)}</div>${l3}</div><div class="amt num">${right}</div></div>`}).join(''):`<div class="empty">${t('noW')}</div>`)+(leftW().length?`<div class="lgrp" style="padding:8px 14px">${esc(t('leftT'))}</div>`+leftW().map(w=>`<div class="row out" data-w="${esc(w.id)}" tabindex="0"><div class="d">${avatar(w,'av')}</div><div><div class="t">${esc(w.name)}${acTag(w)}</div><div class="s">${esc(wKt(w)?wKt(w).n:'')}</div></div><div class="amt num"></div></div>`).join(''):'');
 }
 function lotKeys(){const m={};for(const j of job){const l=String(j.lot||'').trim(),p=jname(j);if(l&&p)m[p+'\u0001'+l]=[p,l]}
 for(const x of work){const l=String(x.lot||'').trim(),p=String(x.party||'').trim();if(l&&p)m[p+'\u0001'+l]=[p,l]}return Object.values(m)}
@@ -629,11 +630,11 @@ const l=$('ltL').value;if(!p||!l){$('ltOut').innerHTML='';return}
 const rows=work.filter(x=>String(x.party||'').trim()===p&&String(x.lot||'').trim()===l&&!x.off&&(+x.qty||0)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 let recv=0,ru='';for(const j of job)if(jname(j)===p&&String(j.lot||'').trim()===l&&j.dir==='out'){recv+=+j.qty||0;if(!ru)ru=String(j.unit||'')}
 let tot=0,tu='',totPay=0;const body=rows.map(x=>{const d=String(x.date).slice(0,10),dt=d.slice(8,10)+' '+t('months')[+d.slice(5,7)-1].slice(0,3),w=workers.find(q=>q.id===x.wid);tot+=+x.qty||0;if(!tu)tu=String(x.unit||'');const pay=w?rowPay(x,w):0;totPay+=pay;const gen=x.gp||wGrp(w)==='G';
-return `<div class="chk"><span>${esc(dt)} · ${esc(w?w.name:'—')}${gen?' '+esc(t('gGen')):''}${w&&w.acno?`<span class="acn">${esc(w.acno)}</span>`:''}</span><b class="num">${r3(+x.qty)} ${esc(x.unit||'')} · ${inr(pay)}</b></div>`}).join('');
+return `<div class="chk"><span>${esc(dt)} · ${esc(w?w.name:'—')}${gen?' '+esc(t('gGen')):''}${w?acTag(w):''}</span><b class="num">${r3(+x.qty)} ${esc(x.unit||'')} · ${inr(pay)}</b></div>`}).join('');
 const over=recv>0&&tot>recv+0.001;
 $('ltOut').innerHTML=`<div class="box">${rows.length?body:`<div class="s">${t('lotNone')}</div>`}</div><div class="box"><div class="chk"><span>${t('lotTotal')}</span><b class="num">${r3(tot)} ${esc(tu)}</b></div><div class="chk"><span>${t('lotPayT')}</span><b class="num">${inr(totPay)}</b></div>${recv>0?`<div class="chk"><span>${t('lotRecv')}</span><b class="num">${r3(recv)} ${esc(ru)}</b></div>`:''}${over?`<span class="chip bad">${t('lotOver')}</span>`:''}</div>`}
 $('ltP').addEventListener('change',()=>{$('ltL').value='';renderLots()});$('ltL').addEventListener('change',renderLots);
-function fixAc(){if(window._fx||!workers.length||workers.every(w=>w.acno))return;window._fx=1;call('fixAcnos').then(take).catch(()=>{})}
+function fixAc(){if(window._fx||!workers.length||workers.every(w=>w.acno||w.left))return;window._fx=1;call('fixAcnos').then(take).catch(()=>{})}
 function renderCheques(){
 const o={pending:0,bounced:1,cleared:2};
 const c=entries.filter(e=>e.type==='cheque').sort((a,b)=>(o[a.status]-o[b.status])||String(b.date).localeCompare(String(a.date)));
@@ -816,7 +817,7 @@ function xOpenEdit(f){xId=f.id;xSetKind(f.type);$('xFormT').textContent=t('fixEd
 $('xfName').value=f.name||'';$('xfCat').value=f.cat||'';$('xfAmt').value=f.amount||'';$('xfDay').value=f.day||1;
 $('xfMode').value=f.mode||'cash';if(f.worker)$('xfWorker').value=f.worker;$('xErr').textContent=''}
 function renderFixed(){
-$('xfWorker').innerHTML=workers.length?workers.map(w=>`<option>${esc(w.name)}</option>`).join(''):`<option value="">${t('errW')}</option>`;
+$('xfWorker').innerHTML=actW().length?actW().map(w=>`<option>${esc(w.name)}</option>`).join(''):`<option value="">${t('errW')}</option>`;
 $('cats').innerHTML=catList('expense').map(v=>`<option value="${esc(v)}">`).join('');
 const m=today().slice(0,7);
 $('xList').innerHTML=fixed.length?fixed.map(f=>{
@@ -1022,7 +1023,7 @@ return r?rowRate(r,w):(+w.rate||0)}
 function openW(w){wId=w?w.id:null;wPhoto=undefined;$('wTitle').textContent=w?t('wTitleEdit'):t('wTitleNew');$('wErr').textContent='';
 $('wfName').value=w?w.name:'';$('wfKind').value=w?w.kind:'daily';$('wfRate').value=w&&w.rate?w.rate:'';$('wfUnit').value=w?w.unit:'';
 $('wfJoin').value=w&&w.joined?w.joined:(w?'':today());$('wfJob').value=w&&w.job?w.job:'';$('wfPhone').value=w&&w.phone?w.phone:'';
-fillKT(w);$('wAcno').textContent=t('acNo')+': '+(w&&w.acno?w.acno:t('acAuto'));$('wfDel').hidden=!w;$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';$('wlNote').value='';$('wlRate').value=w?(lastRate(w)||''):'';$('wlUnit').value=w&&w.kind==='piece'?(w.unit||''):'';
+fillKT(w);$('wAcno').textContent=t('acNo')+': '+(w&&acOf(w)?acOf(w)+(w.left?' · '+t('leftOn')+' '+w.left:''):t('acAuto'));$('wfDel').hidden=!w;$('wfLeave').hidden=!w||!!w.left||!owner;$('wfLeave').dataset.sure='';$('wfLeave').textContent=t('leaveB');$('gLeave').hidden=$('wfLeave').hidden;$('wfLeftD').value=today();$('wfDel').dataset.sure='';$('wfDel').textContent=t('delW');$('wWork').hidden=!w;$('wlDate').value=today();$('wlQty').value='';$('wlNote').value='';$('wlRate').value=w?(lastRate(w)||''):'';$('wlUnit').value=w&&w.kind==='piece'?(w.unit||''):'';
 $('wHAv').innerHTML='';$('wTabs').hidden=!w;wTab(w?(owner?0:1):3,1);wAvDraw();kindUi();$('wSheet').hidden=false;if(w)renderWSheet();else setTimeout(()=>$('wfName').focus(),50)}
 const dUnits=()=>[...new Set([t('days')].concat(jBaseUnits()).concat(workers.map(x=>x.unit||'')).concat(work.map(x=>x.unit||'')).filter(Boolean))];
 function fillUnits(){$('dunits').innerHTML=dUnits().map(u=>`<option value="${esc(u)}">`).join('')}
@@ -1045,6 +1046,10 @@ $('wAdv').innerHTML=`${t('advLeft')}: <b class="num ${a>0?'give':''}">${inr(a)}<
 $('wAdvBtn2').addEventListener('click',()=>$('wAdvBtn').click());
 $('wAdvBtn').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(!w)return;$('wSheet').hidden=true;curType='salary';openForm.adv=true;openForm(null);$('fWorker').value=w.name}); let sW=null; function openSettle(w){sW=w.id;$('sCut').value='';$('sErr').textContent='';$('sMode').innerHTML=$('fMode').innerHTML;$('sMode').value='cash';$('sSheet').hidden=false;renderSettle()} function settleNums(){const w=workers.find(x=>x.id===sW);if(!w)return null;const m=wm(),c=wCalc(w,m),a=advLeft(w),left=Math.max(0,c.left),raw=Math.max(0,parseFloat($('sCut').value)||0); return{w:w,m:m,c:c,a:a,left:left,raw:raw,cut:Math.min(raw,a,left),ok:raw<=Math.min(a,left)+0.001}} function renderSettle(){const n=settleNums();if(!n){$('sSheet').hidden=true;return} $('sTitle').textContent=t('settle')+': '+n.w.name; $('sSum').innerHTML=`${t('earned')}: <b class="num">${inr(n.c.earned)}</b> · ${t('paid')}: <b class="num">${inr(n.c.paid)}</b><br>${t('left')}: <b class="num">${inr(n.left)}</b><br>${t('advLeft')}: <b class="num ${n.a>0?'give':''}">${inr(n.a)}</b>`; $('sPay').innerHTML=`${t('cutNow')}: <b class="num">${inr(n.cut)}</b> · ${t('advAfter')}: <b class="num">${inr(n.a-n.cut)}</b><br>${t('payOut')}: <b class="num give">${inr(n.left-n.cut)}</b>`} $('sCut').addEventListener('input',()=>{$('sErr').textContent='';renderSettle()}); $('sClose').addEventListener('click',()=>{$('sSheet').hidden=true}); $('sSheet').addEventListener('click',ev=>{if(ev.target.id==='sSheet')$('sSheet').hidden=true}); $('wSettle').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(w)openSettle(w)}); $('sGo').addEventListener('click',async()=>{if(busy)return;const n=settleNums();if(!n)return; if(!n.ok){$('sErr').textContent=t('errCut');return} const pay=Math.round((n.left-n.cut)*100)/100;if(!(pay>0)&&!(n.cut>0)){$('sErr').textContent=t('nothingLeft');return} const base={type:'salary',date:today(),party:'',note:'',mode:$('sMode').value||'cash',dir:'',chqNo:'',bank:'',status:'',by:'',at:Date.now(),editedBy:'',due:0,worker:n.w.name,forMonth:n.m}; const nid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),rows=[]; if(pay>0)rows.push(Object.assign({},base,{id:nid(),amount:pay,cat:''})); if(n.cut>0)rows.push(Object.assign({},base,{id:nid(),amount:n.cut,cat:'advcut',mode:'cash'})); busy=true;$('sGo').disabled=true;$('sErr').textContent=''; try{let d;for(const r of rows)d=await call('saveEntry',r);busy=false;$('sSheet').hidden=true;$('wSheet').hidden=true;take(d);toast(t('saved'))} catch(err){$('sErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false;$('sGo').disabled=false}}); $('wAdd').addEventListener('click',()=>openW(null));
 function openDay(){go('day')} const dpNames=()=>[...new Set(parties.filter(p=>p.active).map(p=>p.name).concat(job.filter(j=>j.kind==='vyapari').map(jname).filter(Boolean)))].sort((a,b)=>a.localeCompare(b)); const dpItems=()=>items.filter(i=>i.active).map(i=>i.name).sort((a,b)=>a.localeCompare(b)); const rateOf=(p,i)=>rates.find(r=>r.party===p&&r.item===i)||null; const itemUnitOf=n=>{const i=items.find(x=>x.name===n);return i?i.unit:''}; function optsHtml(list,val,ph){const l=val&&!list.includes(val)?list.concat([val]):list; return `<option value="">${esc(ph)}</option>`+l.map(n=>`<option value="${esc(n)}"${n===val?' selected':''}>${esc(n)}</option>`).join('')+`<option value="__new">+ ${esc(t('newAdd'))}</option>`} function lastLineOf(w){const r=work.filter(x=>x.wid===w.id&&(x.party||x.item)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0))[0];return r||null}
+Object.assign(T.hi,{leaveB:'कारीगर छोड़ गया',leaveSure:'पक्का? दोबारा दबाएँ (रिकॉर्ड बना रहेगा)',leftOn:'छोड़ा',leftT:'छोड़ गए कारीगर',leftD:'छोड़ने की तारीख',leftNote:'छोड़ गया',delWsure:'पक्का? हाज़िरी का सारा रिकॉर्ड भी मिट जाएगा। \"कारीगर छोड़ गया\" बेहतर है'});
+Object.assign(T.en,{leaveB:'Worker left',leaveSure:'Sure? Tap again (records are kept)',leftOn:'Left',leftT:'Workers who left',leftD:'Date left',leftNote:'left',delWsure:'Sure? ALL attendance records will be deleted. \"Worker left\" is safer'});
+const actW=()=>workers.filter(w=>!w.left),leftW=()=>workers.filter(w=>w.left),acOf=w=>w.acno||w.oacno||'';
+const acTag=w=>acOf(w)?`<span class="acn">${esc(acOf(w))}${w.left?' · '+esc(t('leftOn'))+' '+esc(w.left.slice(8,10)+'/'+w.left.slice(5,7)):''}</span>`:'';
 Object.assign(T.hi,{wtC:'कटिंग',wtT:'सिलाई',wtP:'पैकिंग',wtS:'सुपरवाइज़र',wtM:'मैनेजर',wtH:'सफाई वाला',wtE:'इलेक्ट्रीशियन',wtW:'कारीगर (पुराना)',wType:'काम का प्रकार',kPick:'— चुनें —',grpP:'Product कारीगर',grpG:'General कारीगर',errKT:'काम का प्रकार चुनें।',lotNeed:'{n} का लॉट नं. भरो',qtyNeed:'{n} के नग भरो',gPresent:'हाज़िर',gAbsent:'गैरहाज़िर',gProd:'+ Product काम',gGen:'(General)',noteS:'नोट (वैकल्पिक)',tGroup:'किस तरह का कारीगर',qtyP2:'नग',lotPayT:'कुल पे',gLineT:'Product काम'});
 Object.assign(T.en,{wtC:'Cutting',wtT:'Stitching',wtP:'Packing',wtS:'Supervisor',wtM:'Manager',wtH:'Safai (cleaner)',wtE:'Electrician',wtW:'Worker (old)',wType:'Work type',kPick:'— Choose —',grpP:'Product worker',grpG:'General worker',errKT:'Choose a work type.',lotNeed:'Enter the lot no. for {n}',qtyNeed:'Enter the pieces for {n}',gPresent:'Present',gAbsent:'Absent',gProd:'+ Product work',gGen:'(General)',noteS:'Note (optional)',tGroup:'Type of worker',qtyP2:'Pieces',lotPayT:'Total pay',gLineT:'Product work'});
 const WT_BASE=[{l:'C',g:'P',item:'Cutting'},{l:'T',g:'P',item:'Stitching'},{l:'P',g:'P',item:'Packing'},{l:'S',g:'G'},{l:'M',g:'G'},{l:'H',g:'G'},{l:'E',g:'G'},{l:'W',g:''}];
@@ -1076,9 +1081,9 @@ const a=$('daP').value,b=$('daI').value;$('daP').innerHTML=optsHtml(ps,a,t('pick
 
 function renderDay(){
 const d=$('dDate').value||today();
-if(!workers.length){$('dList').innerHTML=`<div class="empty">${t('noW')}</div>`;return}
+if(!actW().length){$('dList').innerHTML=`<div class="empty">${t('noW')}</div>`;return}
 fillUnits();
-$('daP').innerHTML=optsHtml(dpNames(),$('daP').value,t('pickParty'));$('daI').innerHTML=optsHtml(dpItems(),$('daI').value,t('pickItem')); $('dList').innerHTML=workers.map(w=>{
+$('daP').innerHTML=optsHtml(dpNames(),$('daP').value,t('pickParty'));$('daI').innerHTML=optsHtml(dpItems(),$('daI').value,t('pickItem')); $('dList').innerHTML=actW().map(w=>{
 const rs=linesOn(w.id,d),g=wGrp(w);
 const head=`<div class="dhead">${avatar(w,'av')}<b>${esc(w.name)}</b>${w.acno?`<span class="acn">${esc(w.acno)}</span>`:''}<span class="s dtag" style="margin-left:auto"></span></div>`;
 if(g==='G'){const pr=rs.find(x=>!x.gp),on=!!pr&&(+pr.qty||0)>0,gl=rs.filter(x=>x.gp);
@@ -1176,6 +1181,10 @@ busy=true;try{const d=await call('saveWorker',w);busy=false;
 if(wPhoto!==undefined){photos[w.id]=wPhoto;try{localStorage.setItem('wp-'+w.id,JSON.stringify({v:wPhoto.length,d:wPhoto}))}catch(_){}wPhoto=undefined}
 take(d);toast(t('saved'));if(w.ktype)await ensureKItem(w.ktype);
 if(wId){renderWSheet()}else{$('wSheet').hidden=true}}
+catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
+$('wfLeave').addEventListener('click',async()=>{
+if($('wfLeave').dataset.sure!=='1'){$('wfLeave').dataset.sure='1';$('wfLeave').textContent=t('leaveSure');return}
+if(busy)return;busy=true;try{const d=await call2('leaveWorker',wId,$('wfLeftD').value||today());busy=false;$('wSheet').hidden=true;take(d);toast(t('saved'))}
 catch(err){$('wErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
 $('wfDel').addEventListener('click',async()=>{
 if($('wfDel').dataset.sure!=='1'){$('wfDel').dataset.sure='1';$('wfDel').textContent=t('delWsure');return}
