@@ -138,6 +138,8 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div class="tile"><span data-k="hCash"></span><b class="num" id="hCash">₹0</b></div>
 </div>
 <div class="hbar"><button class="pri" type="button" id="hAddB" data-k="hAdd"></button><button class="ghost" type="button" id="hDayB" data-k="hDay"></button></div>
+<div class="box mny" id="hLock"><span id="hLockT"></span><button class="ghost" type="button" id="hLockB" style="margin-top:8px;width:100%;justify-content:center"></button></div>
+<button class="ghost mny" type="button" id="hLogB" style="width:100%;justify-content:center;margin:8px 0" data-k="logT"></button>
 <h3 class="h3" data-k="chkT"></h3>
 <div class="box" id="hChk"></div>
 <h3 class="h3" data-k="recentT"></h3>
@@ -309,6 +311,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <button class="pri" type="button" id="pGot" data-k="gotMoney"></button>
 <button class="pri" type="button" id="pGave" data-k="gaveMoney"></button>
 </div>
+<button class="ghost" type="button" id="pOpen" style="width:100%;justify-content:center;margin-bottom:8px" data-k="openBtn"></button>
 <button class="ghost" type="button" id="pWa" style="width:100%;justify-content:center" data-k="waRemind"></button>
 <hr class="hr">
 <div id="pLog"></div>
@@ -376,6 +379,14 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div class="acts"><button class="pri" type="button" id="xfSave" data-k="save"></button><button class="ghost" type="button" id="xfNew" data-k="fixNew"></button><button class="ghost" type="button" id="xClose" data-k="close"></button></div>
 </div>
 </div>
+<div class="sheet" id="lgSheet" hidden>
+<div class="form f" id="lgForm">
+<h2 data-k="logT"></h2>
+<p class="note" data-k="logNote"></p>
+<div id="lgOut"></div>
+<div class="acts"><button class="ghost" type="button" id="lgClose" data-k="close"></button></div>
+</div>
+</div>
 <div class="sheet" id="rSheet" hidden>
 <div class="form f" id="rForm">
 <h2 data-k="report"></h2>
@@ -408,7 +419,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <script>
 {
 const T={
-hi:{title:'बिज़नेस खाता',tIn:'जमा (आमदनी)',tOut:'खर्च',tSal:'सैलरी दी',tChq:'पेंडिंग चेक',pMonth:'इस महीने की बचत',pAll:'अब तक की कुल बचत',allTime:'पूरा समय',
+hi:{title:'बिज़नेस खाता',tIn:'जमा (आमदनी)',tOut:'खर्च',tSal:'सैलरी (बनी)',tChq:'पेंडिंग चेक',pMonth:'इस महीने की बचत',pAll:'अब तक की कुल बचत',allTime:'पूरा समय',
 tabAll:'सब लेन-देन',tabW:'कर्मचारी',tabC:'चेक',search:'खोजें: नाम, काम, नोट…',all:'सभी',openSheet:'Google Sheet में पूरा खाता खोलें',
 wName:'कर्मचारी का नाम',wSal:'महीने की सैलरी ₹',wAdd:'+ जोड़ें',wEdit:'बदलें',wDel:'हटाएँ',wNote:'कर्मचारी पर टैप करके नाम/सैलरी बदलें। सैलरी देने के लिए "+ नई एंट्री" में "सैलरी" चुनें।',
 cNote:'चेक पर टैप करके हाल बदलें: पेंडिंग → क्लियर या बाउंस। क्लियर होने पर ही रकम मुनाफ़े में जुड़ती है।',add:'+ नई एंट्री',newE:'नई एंट्री',editE:'एंट्री बदलें',
@@ -421,7 +432,7 @@ type:{income:'आमदनी',expense:'खर्च',salary:'सैलरी',c
 st:{pending:'पेंडिंग',cleared:'क्लियर',bounced:'बाउंस'},md:{cash:'नकद',upi:'UPI',bank:'बैंक ट्रांसफ़र',card:'कार्ड',cheque:'चेक'},
 months:['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'],other:'English',logout:'लॉग आउट',aLogin:'लॉग इन',aReg:'नया अकाउंट',aName:'आपका नाम',aPhone:'मोबाइल नंबर',aPin:'PIN (4 से 6 अंक)',aNote:'हर पार्टनर अपने नाम और मोबाइल नंबर से अपना अलग अकाउंट बनाए। हर एंट्री पर उसका नाम दिखेगा।',aT1:'खाते में लॉग इन करें',aT2:'नया पार्टनर अकाउंट बनाएँ',hello:'नमस्ते',aOtp:'मालिक से मिला 6 अंक का कोड',aSend:'अकाउंट के लिए कोड मँगवाएँ',aVerify:'कोड जाँचें और अकाउंट बनाएँ',sentTo:'कोड मालिक के ईमेल पर भेज दिया गया है। उनसे कोड लेकर नीचे डालें।',
 errs:{NAME:'नाम डालें।',PHONE:'10 अंक का मोबाइल नंबर डालें।',PIN:'PIN 4 से 6 अंक का होना चाहिए।',EXISTS:'यह नंबर पहले से है, लॉग इन करें।',WRONG:'मोबाइल नंबर या PIN गलत है।',EMAIL:'सही ईमेल डालें।',NOTALLOWED:'यह ईमेल इस खाते में जोड़ा नहीं गया है। मालिक से कहें।',OTP:'कोड गलत है।',EXPIRED:'कोड की समय-सीमा खत्म हो गई, दोबारा भेजें।',TRIES:'बहुत बार गलत कोड डाला, दोबारा भेजें।',LOCKED:'बहुत बार गलत PIN डाला। 15 मिनट बाद फिर कोशिश करें।'}},
-en:{title:'Business Khata',tIn:'Income',tOut:'Expenses',tSal:'Salary paid',tChq:'Pending cheques',pMonth:'Profit this month',pAll:'Total profit so far',allTime:'All time',
+en:{title:'Business Khata',tIn:'Income',tOut:'Expenses',tSal:'Salary (earned)',tChq:'Pending cheques',pMonth:'Profit this month',pAll:'Total profit so far',allTime:'All time',
 tabAll:'All entries',tabW:'Workers',tabC:'Cheques',search:'Search: name, item, note…',all:'All',openSheet:'Open full khata in Google Sheet',
 wName:'Worker name',wSal:'Monthly salary ₹',wAdd:'+ Add',wEdit:'Update',wDel:'Delete',wNote:'Tap a worker to change name/salary. To pay salary, use "+ New entry" → "Salary".',
 cNote:'Tap a cheque to change its status: pending → cleared or bounced. Only cleared cheques count in profit.',add:'+ New entry',newE:'New entry',editE:'Edit entry',
@@ -496,6 +507,8 @@ const isCut=e=>e.type==='salary'&&e.cat==='advcut',isAdv=e=>e.type==='salary'&&e
 const isIn=e=>e.type==='income'||((e.type==='cheque'||e.type==='payment')&&e.dir==='in');
 const who=id=>id?(users[id]||''):'';
 
+Object.assign(T.hi,{"openT": "पुराना बकाया", "openIn": "वह हमें देगा (लेना है)", "openOut": "हम उसे देंगे (देना है)", "openL": "किसका बकाया", "openBtn": "+ पुराना बकाया जोड़ें", "overdue": "{n} दिन से पैसा नहीं आया", "lockSt0": "खुला है", "lockSt1": "बंद है", "lockOn": "🔒 यह महीना बंद करो", "lockOff": "🔓 यह महीना फिर खोलो", "lockedMsg": "यह महीना बंद है। पहले होम में जाकर महीना खोलिए।", "lockedOk": "महीना बंद हो गया", "unlockedOk": "महीना खुल गया", "logT": "बदलाव का रिकॉर्ड", "logNote": "किसने क्या जोड़ा, बदला या हटाया। हटाई हुई एंट्री यहाँ से वापस ला सकते हैं।", "logEmpty": "अभी कोई रिकॉर्ड नहीं।", "undo": "वापस लाओ", "restored": "वापस आ गया", "wasL": "पहले", "kWork": "हाज़िरी", "kWorker": "कारीगर"});Object.assign(T.en,{"openT": "Opening balance", "openIn": "They will pay us (to get)", "openOut": "We will pay them (to give)", "openL": "Whose balance", "openBtn": "+ Add old balance", "overdue": "No payment for {n} days", "lockSt0": "is open", "lockSt1": "is locked", "lockOn": "🔒 Lock this month", "lockOff": "🔓 Unlock this month", "lockedMsg": "This month is locked. Unlock it from Home first.", "lockedOk": "Month locked", "unlockedOk": "Month unlocked", "logT": "Change log", "logNote": "Who added, changed or deleted what. A deleted entry can be brought back from here.", "logEmpty": "No records yet.", "undo": "Bring back", "restored": "Restored", "wasL": "Before", "kWork": "attendance", "kWorker": "worker"});
+T.hi.type.open='पुराना बकाया';T.en.type.open='Opening balance';T.hi.act={add:'जोड़ा',edit:'बदला',delete:'हटाया',day:'हाज़िरी'};T.en.act={add:'Added',edit:'Changed',delete:'Deleted',day:'Attendance'};
 function applyLang(){
 document.documentElement.lang=L;try{cbAll()}catch(_){}
 for(const el of document.querySelectorAll('[data-k]'))el.textContent=t(el.dataset.k);
@@ -526,10 +539,33 @@ $('mon').value=(arr.includes(month)||month==='all')?month:arr[0];month=$('mon').
 }
 const inMonth=e=>month==='all'||String(e.date).startsWith(month);
 
+// ---- salary cost = what the workers EARNED (not what was paid); overpaid money still counts ----
+const salPaidE=e=>e.type==='salary'&&!isAdv(e)&&!isCut(e);
+const salOrphan=pred=>entries.filter(e=>salPaidE(e)&&!workers.some(w=>w.name===e.worker)&&pred(e)).reduce((a,e)=>a+(+e.amount||0),0);
+function salCostM(mm){let s=0;for(const w of workers){const c=wCalc(w,mm);s+=Math.max(c.earned,c.paid)}return s+salOrphan(e=>String(e.forMonth||e.date).startsWith(mm))}
+function salCostAll(){const ms=new Set();work.forEach(x=>ms.add(String(x.date).slice(0,7)));entries.forEach(e=>{if(salPaidE(e))ms.add(String(e.forMonth||e.date).slice(0,7))});let s=0;for(const mm of ms)s+=salCostM(mm);return s}
+function earnIn(w,mm,f,to){const inR=d=>(!f||d>=f)&&(!to||d<=to);const rows=work.filter(x=>x.wid===w.id&&String(x.date).startsWith(mm)&&inR(String(x.date).slice(0,10)));
+if(w.kind==='monthly'){const by={};rows.filter(x=>(+x.qty||0)>0&&!x.gp).forEach(x=>{const d=String(x.date).slice(0,10);by[d]=(by[d]||0)+(+x.qty||0)});
+const on=Object.keys(by).reduce((a,d)=>a+Math.min(1,by[d]),0),md=+w.mdays||30;return Math.min(+w.rate||0,(+w.rate||0)/md*on)}
+return rows.reduce((a,x)=>a+rowPay(x,w),0)}
+function salRange(f,to){const ms=new Set();work.forEach(x=>{const d=String(x.date).slice(0,10);if((!f||d>=f)&&(!to||d<=to))ms.add(d.slice(0,7))});
+entries.forEach(e=>{if(salPaidE(e)){const mm=String(e.forMonth||e.date).slice(0,7),a=mm+'-01';if((!f||a>=f.slice(0,7)+'-01')&&(!to||a<=to))ms.add(mm)}});
+let s=0;for(const mm of ms){const a=mm+'-01',z=mm+'-31';
+if((!f||f<=a)&&(!to||to>=z))s+=salCostM(mm);
+else{for(const w of workers)s+=earnIn(w,mm,f,to);s+=salOrphan(e=>String(e.forMonth||e.date).startsWith(mm)&&(!f||String(e.date)>=f)&&(!to||String(e.date)<=to))}}
+return Math.round(s*100)/100}
+// ---- locked months, overdue parties ----
+let lockedM=[];const isLk=d=>lockedM.indexOf(String(d||'').slice(0,7))>=0;
+const OVERDUE=30;
+function partyAge(n){let last='',first='';for(const e of entries){if(pname(e)!==n)continue;const d=String(e.date).slice(0,10);if(!first||d<first)first=d;if(e.type==='payment'&&e.dir==='in'&&(!last||d>last))last=d}
+for(const x of work){if(x.party!==n||x.off)continue;const d=String(x.date).slice(0,10);if(!first||d<first)first=d}
+const b=last||first;if(!b)return 0;return Math.floor((Date.parse(today())-Date.parse(b))/86400000)}
+const overdueTxt=n=>{if(partyBal(n)<=0)return '';const a=partyAge(n);return a>OVERDUE?t('overdue').replace('{n}',a):''};
 function render(){
 months();
 const me_=entries.filter(inMonth);let tin=0,tout=0,tsal=0;
-for(const e of me_){const s=sign(e),a=+e.amount||0;if(s>0)tin+=a;else if(s<0){if(e.type==='salary')tsal+=a;else tout+=a}}
+for(const e of me_){const s=sign(e),a=+e.amount||0;if(s>0)tin+=a;else if(s<0){if(e.type!=='salary')tout+=a}}
+tsal=month==='all'?salCostAll():salCostM(month);
 for(const e of me_){if(e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e)))tin+=+e.amount||0} const p=tin-tout-tsal;
 $('profit').textContent=mk((p<0?'−':'')+inr(Math.abs(p)));
 $('plabel').textContent=month==='all'?t('pAll'):t('pMonth');
@@ -554,12 +590,12 @@ renderWorkers();renderCheques();renderParties();renderJob();renderHome();renderN
 }
 function rowHtml(e){
 const parts=String(e.date).split('-'),m=+parts[1]||1,d=+parts[2]||1;
-const title=e.type==='payment'?`${t('type').payment} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:e.type==='salary'?`${isAdv(e)?t('advance'):t('salary')}: ${e.worker||''}`:e.type==='cheque'?`${t('chq')} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:(e.cat||t('type')[e.type]);
-const sub=[e.type!=='cheque'&&e.party,e.type==='cheque'&&e.chqNo&&(t('no')+' '+e.chqNo),e.type==='cheque'&&e.bank,e.type!=='cheque'&&e.mode&&(t('md')[e.mode]||e.mode),e.note].filter(Boolean).join(' · ');
+const title=e.type==='open'?`${t('type').open}${e.party?' · '+e.party:''}`:e.type==='payment'?`${t('type').payment} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:e.type==='salary'?`${isAdv(e)?t('advance'):t('salary')}: ${e.worker||''}`:e.type==='cheque'?`${t('chq')} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:(e.cat||t('type')[e.type]);
+const sub=[e.type!=='cheque'&&e.party,e.type==='cheque'&&e.chqNo&&(t('no')+' '+e.chqNo),e.type==='cheque'&&e.bank,e.type==='open'&&t(e.dir==='in'?'openIn':'openOut'),e.type!=='cheque'&&e.type!=='open'&&e.mode&&(t('md')[e.mode]||e.mode),e.note].filter(Boolean).join(' · ');
 const w=who(e.by);
 const chip=e.type==='cheque'?`<span class="chip ${e.status==='pending'?'pend':e.status==='bounced'?'bounce':''}">${t('st')[e.status]||''}</span>`:`<span class="chip">${t('type')[e.type]}</span>`;
 const cls=isIn(e)?'in':'out';
-return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
+return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${e.type==='open'?'':cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
 }
 // a worker's photo travels once and then lives in the phone's own storage
 const photos={};
@@ -587,8 +623,9 @@ cv.getContext('2d').drawImage(im,0,0,cw,ch);res(cv.toDataURL('image/jpeg',q))};
 im.src=fr.result};fr.readAsDataURL(file)})}
 const dayRows=(wid,m)=>work.filter(x=>x.wid===wid&&String(x.date).startsWith(m));
 const openDays=m=>[...new Set(work.filter(x=>String(x.date).startsWith(m)&&(+x.qty||0)>0).map(x=>String(x.date).slice(0,10)))];
-function dayCount(wid,m){const mine=new Set(dayRows(wid,m).filter(x=>(+x.qty||0)>0&&!x.gp).map(x=>String(x.date).slice(0,10)));
-const all=openDays(m);return{on:mine.size,off:all.filter(d=>!mine.has(d)).length}}
+function dayCount(wid,m){const by={};dayRows(wid,m).filter(x=>(+x.qty||0)>0&&!x.gp).forEach(x=>{const d=String(x.date).slice(0,10);by[d]=(by[d]||0)+(+x.qty||0)});
+const mine=new Set(Object.keys(by)),on=Object.keys(by).reduce((a,d)=>a+Math.min(1,by[d]),0);
+const all=openDays(m);return{on:on,off:all.filter(d=>!mine.has(d)).length}}
 const linesOn=(wid,d)=>work.filter(x=>x.wid===wid&&String(x.date).slice(0,10)===d);
 const rowUnit=(x,w)=>String(x&&x.unit||'')||(w&&w.kind==='piece'?(w.unit||''):t('days'));
 const lineWord=(x,w)=>{const q=+x.qty||0,u=rowUnit(x,w);
@@ -647,9 +684,9 @@ $('cList').innerHTML=c.length?c.map(rowHtml).join(''):`<div class="empty">${t('n
 const pname=e=>String(e.party||'').trim();
 const partyBill=name=>Math.round(work.filter(x=>x.party===name&&!x.off).reduce((a,x)=>a+(+x.qty||0)*(+x.prate||0),0)*100)/100; const partyIsNew=n=>!!n&&(parties.some(x=>x.name===n)||work.some(x=>x.party===n)); function partyBal(name){let b=partyBill(name);
 for(const e of entries){if(pname(e)!==name)continue;const a=+e.amount||0,d=+e.due||0;
-if(e.type==='income')b+=d;else if(e.type==='expense')b-=d;else if(e.type==='payment')b+=(e.dir==='in'?-a:a)}
+if(e.type==='income')b+=d;else if(e.type==='expense')b-=d;else if(e.type==='payment')b+=(e.dir==='in'?-a:a);else if(e.type==='open')b+=(e.dir==='in'?a:-a)}
 return Math.round(b*100)/100}
-function partyNames(){return [...new Set(entries.filter(e=>pname(e)&&((+e.due||0)>0||e.type==='payment')).map(pname).concat(parties.filter(x=>x.active).map(x=>x.name)).concat(work.map(x=>x.party).filter(Boolean)))]}
+function partyNames(){return [...new Set(entries.filter(e=>pname(e)&&((+e.due||0)>0||e.type==='payment'||e.type==='open')).map(pname).concat(parties.filter(x=>x.active).map(x=>x.name)).concat(work.map(x=>x.party).filter(Boolean)))]}
 function balText(b){return b>0?`${t('toGet')} ${inr(b)}`:b<0?`${t('toGive')} ${inr(-b)}`:t('settled')}
 function renderParties(){
 const q=$('pq').value.trim().toLowerCase();
@@ -657,7 +694,7 @@ const all=partyNames().map(n=>({n:n,b:partyBal(n)}));
 let get=0,give=0;for(const p of all){if(p.b>0)get+=p.b;else give-=p.b}
 $('pTot').innerHTML=`${t('totGet')}: <b class="num get">${inr(get)}</b><br>${t('totGive')}: <b class="num give">${inr(give)}</b>`;
 const rows=all.filter(p=>!q||p.n.toLowerCase().includes(q)).sort((a,b)=>Math.abs(b.b)-Math.abs(a.b));
-$('pList').innerHTML=rows.length?rows.map(p=>`<div class="row ${p.b>0?'in':'out'}" data-p="${esc(p.n)}" tabindex="0"><div class="d"><b>${esc(p.n.slice(0,1))}</b></div><div><div class="t">${esc(p.n)}</div><div class="s">${esc(balText(p.b))}</div></div><div class="amt num ${p.b>0?'in':'out'}">${p.b?inr(Math.abs(p.b)):''}</div></div>`).join(''):`<div class="empty">${t('noP')}</div>`;
+$('pList').innerHTML=rows.length?rows.map(p=>`<div class="row ${p.b>0?'in':'out'}" data-p="${esc(p.n)}" tabindex="0"><div class="d"><b>${esc(p.n.slice(0,1))}</b></div><div><div class="t">${esc(p.n)}</div><div class="s">${esc(balText(p.b))}</div>${overdueTxt(p.n)?`<div class="s" style="color:#b3261e;font-weight:700">${esc(overdueTxt(p.n))}</div>`:''}</div><div class="amt num ${p.b>0?'in':'out'}">${p.b?inr(Math.abs(p.b)):''}</div></div>`).join(''):`<div class="empty">${t('noP')}</div>`;
 }
 let pName=null;
 function openP(n){pName=n;$('pSheet').hidden=false;renderPSheet()}
@@ -666,7 +703,7 @@ const b=partyBal(pName);$('pTitle').textContent=pName;
 const ls=entries.filter(e=>pname(e)===pName).sort((a,b2)=>String(b2.date).localeCompare(String(a.date))||b2.at-a.at);
 const credit=ls.filter(e=>e.type==='income').reduce((x,e)=>x+(+e.due||0),0);
 const owed=ls.filter(e=>e.type==='expense').reduce((x,e)=>x+(+e.due||0),0);
-const billed=partyBill(pName),got=ls.filter(e=>e.type==='payment'&&e.dir==='in').reduce((x,e)=>x+(+e.amount||0),0); $('pSum').innerHTML=`<b class="num ${b>0?'get':b<0?'give':''}">${esc(balText(b))}</b><br>${billed?`${t('billed')}: <b class="num">${inr(billed)}</b> · `:''}${t('gotL')}: <b class="num get">${inr(got)}</b>`+((credit||owed)?`<br>${t('credSale')}: <b class="num">${inr(credit)}</b> · ${t('credBuy')}: <b class="num">${inr(owed)}</b>`:''); const dmy=d=>esc(String(d).slice(0,10).split('-').reverse().join('-')); const wl=work.filter(x=>x.party===pName&&!x.off&&(+x.qty||0)>0).map(x=>{const w=workers.find(q=>q.id===x.wid),amt=(+x.qty||0)*(+x.prate||0); return{d:String(x.date).slice(0,10),at:+x.at||0,h:`<div class="lrow"><span>${dmy(x.date)} · ${esc(x.item||'')} ${x.qty} ${esc(x.unit||'')}${(+x.prate||0)>0?' × '+inr(+x.prate):''}${w?' · '+esc(w.name):''}</span><b class="num">${inr(amt)}</b></div>`}}); const el=ls.map(e=>{const d=+e.due||0;return{d:String(e.date).slice(0,10),at:+e.at||0,h:`<div class="lrow"><span>${dmy(e.date)} · ${e.type==='payment'?(e.dir==='in'?esc(t('gotMoney')):esc(t('gaveMoney'))):esc(t('type')[e.type])}${d?' · '+t('dueL')+' '+inr(d):''}</span><b class="num ${e.type==='payment'&&e.dir==='in'?'get':''}">${inr(+e.amount||0)}</b></div>`}}); const all=wl.concat(el).sort((x,y)=>y.d.localeCompare(x.d)||y.at-x.at);
+const billed=partyBill(pName),got=ls.filter(e=>e.type==='payment'&&e.dir==='in').reduce((x,e)=>x+(+e.amount||0),0); $('pSum').innerHTML=`<b class="num ${b>0?'get':b<0?'give':''}">${esc(balText(b))}</b><br>${billed?`${t('billed')}: <b class="num">${inr(billed)}</b> · `:''}${t('gotL')}: <b class="num get">${inr(got)}</b>`+(overdueTxt(pName)?`<br><b style="color:#b3261e">${esc(overdueTxt(pName))}</b>`:'')+((credit||owed)?`<br>${t('credSale')}: <b class="num">${inr(credit)}</b> · ${t('credBuy')}: <b class="num">${inr(owed)}</b>`:''); const dmy=d=>esc(String(d).slice(0,10).split('-').reverse().join('-')); const wl=work.filter(x=>x.party===pName&&!x.off&&(+x.qty||0)>0).map(x=>{const w=workers.find(q=>q.id===x.wid),amt=(+x.qty||0)*(+x.prate||0); return{d:String(x.date).slice(0,10),at:+x.at||0,h:`<div class="lrow"><span>${dmy(x.date)} · ${esc(x.item||'')} ${x.qty} ${esc(x.unit||'')}${(+x.prate||0)>0?' × '+inr(+x.prate):''}${w?' · '+esc(w.name):''}</span><b class="num">${inr(amt)}</b></div>`}}); const el=ls.map(e=>{const d=+e.due||0;return{d:String(e.date).slice(0,10),at:+e.at||0,h:`<div class="lrow"><span>${dmy(e.date)} · ${e.type==='payment'?(e.dir==='in'?esc(t('gotMoney')):esc(t('gaveMoney'))):esc(t('type')[e.type])}${d?' · '+t('dueL')+' '+inr(d):''}</span><b class="num ${e.type==='payment'&&e.dir==='in'?'get':''}">${inr(+e.amount||0)}</b></div>`}}); const all=wl.concat(el).sort((x,y)=>y.d.localeCompare(x.d)||y.at-x.at);
 $('pLog').innerHTML=all.length?all.map(x=>x.h).join(''):`<div class="empty">${t('noMatch')}</div>`;
 }
 $('pq').addEventListener('input',renderParties);
@@ -678,6 +715,7 @@ function payForm(dir){const n=pName;$('pSheet').hidden=true;curType='payment';op
 const b=partyBal(n);$('fAmt').value=Math.abs(b)>0?Math.abs(b):''}
 $('pGot').addEventListener('click',()=>payForm('in'));
 $('pGave').addEventListener('click',()=>payForm('out'));
+$('pOpen').addEventListener('click',()=>{const n=pName;$('pSheet').hidden=true;curType='open';openForm(null);$('fTitle').textContent=t('openT');$('fParty').value=n;$('fPdir').value=partyBal(n)<0?'out':'in'});
 $('pWa').addEventListener('click',()=>{const b=partyBal(pName);
 const msg=`${pName}\n${balText(b)}\n(${t('title')} · ${meName})`;
 location.href='https://wa.me/?text='+encodeURIComponent(msg)});
@@ -866,7 +904,7 @@ function repRange(){const f=$('rFrom').value,to=$('rTo').value;
 return entries.filter(e=>(!f||String(e.date)>=f)&&(!to||String(e.date)<=to))}
 function repText(){const ls=repRange();
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=sum('expense'),sal=sum('salary');
+const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=sum('expense'),sal=salRange($('rFrom').value,$('rTo').value);
 const L=[`${t('title')} · ${t('report')}`,`${$('rFrom').value.split('-').reverse().join('-')} ${t('to')} ${$('rTo').value.split('-').reverse().join('-')}`,'',
 `${t('jama')}: ${inr(inc)}`,`${t('kharch')}: ${inr(exp)}`,`${t('tSal')}: ${inr(sal)}`,`${t('profit')}: ${inr(inc-exp-sal)}`,''];
 for(const ty of ['expense','income']){
@@ -877,7 +915,7 @@ return L.join('\n')}
 function renderRep(){const ls=repRange();
 if(!ls.length){$('rOut').innerHTML=`<div class="empty">${t('noRep')}</div>`;return}
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=sum('expense'),sal=sum('salary');
+const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=sum('expense'),sal=salRange($('rFrom').value,$('rTo').value);
 let h=`<table class="rep"><tr><td>${t('jama')}</td><td class="num get">${inr(inc)}</td></tr><tr><td>${t('kharch')}</td><td class="num give">${inr(exp)}</td></tr><tr><td>${t('tSal')}</td><td class="num give">${inr(sal)}</td></tr><tr><td><b>${t('profit')}</b></td><td class="num">${inr(inc-exp-sal)}</td></tr>`;
 for(const ty of ['expense','income']){
 const by={};for(const e of ls.filter(e=>e.type===ty)){const k=e.cat||t('noCat');by[k]=(by[k]||0)+(+e.amount||0)}
@@ -902,7 +940,7 @@ function fallback(){const a=document.createElement('textarea');a.value=txt;a.sty
 const API='https://script.google.com/macros/s/AKfycbwrds3N3SK6O8wLUSxMXe2dHPVHOkuKcmK4D96a0cKzxps-u7XNqg7CCE8YaqwqRULqmA/exec';
 function raw(fn,...a){if(API)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err);return j.data});
 return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)})}
-function call0(fn,arg){return raw(fn,token,arg).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})}
+function call0(fn,arg){return raw(fn,token,arg).catch(err=>{const m=String(err&&err.message||err);if(m.includes('LOGIN'))logout();if(m.includes('LOCKED'))throw new Error(t('lockedMsg'));throw err})}
 // Saves and deletes show on screen at once; the server answer follows and replaces the guess.
 const OPT={saveEntry:['entries','u'],deleteEntry:['entries','d'],saveWork:['work','u'],deleteWork:['work','d'],saveJob:['job','u'],deleteJob:['job','d'],saveFixed:['fixed','u'],deleteFixed:['fixed','d'],deleteRate:['rates','d'],deleteCat:['cats','d']};
 let pend=0;
@@ -916,7 +954,7 @@ d[o[0]]=arr;optSet(o[0],arr);if(d.entries!==entries)entries=d.entries;
 pend++;
 call0(fn,arg).then(real=>{pend--;if(!pend)take(real)},err=>{pend--;toast(t('errSave')+(err&&err.message||err),7000);call0('getAll').then(take,()=>{})});
 return Promise.resolve(d)}
-function take(d){try{localStorage.setItem('khata-data',JSON.stringify(d))}catch(_){}entries=d.entries||[];parties=d.parties||[];items=d.items||[];rates=d.rates||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;loadPhotos();if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('vDay').hidden){if(dayDirty)fillDaySelects();else renderDay()}if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed();if(!$('lSheet').hidden)renderLists();if(!$('vLots').hidden)renderLots();fixAc()} async function refresh(){if(busy||pend||!token)return;for(const x of ['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
+function take(d){try{localStorage.setItem('khata-data',JSON.stringify(d))}catch(_){}entries=d.entries||[];parties=d.parties||[];items=d.items||[];rates=d.rates||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];lockedM=d.locked||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;loadPhotos();if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('vDay').hidden){if(dayDirty)fillDaySelects();else renderDay()}if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed();if(!$('lSheet').hidden)renderLists();if(!$('vLots').hidden)renderLots();fixAc()} async function refresh(){if(busy||pend||!token)return;for(const x of ['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet','lgSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
 
 
 // ---------- plain dropdowns with "add new" (replace the old type-ahead popups) ----------
@@ -951,7 +989,9 @@ document.addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT
 
 // ---------- form ----------
 function setType(x){curType=x;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.t===x);
-$('gWorker').hidden=x!=='salary';if(x==='salary')suggestAmt();$('gChq').hidden=x!=='cheque';$('gCat').hidden=x==='salary'||x==='cheque'||x==='payment';$('gPay').hidden=x!=='payment';$('gMode').hidden=x==='cheque';$('gParty').hidden=x==='salary';if(x==='payment')$('gParty').hidden=false;
+$('gWorker').hidden=x!=='salary';if(x==='salary')suggestAmt();$('gChq').hidden=x!=='cheque';$('gCat').hidden=x==='salary'||x==='cheque'||x==='payment'||x==='open';$('gPay').hidden=x!=='payment'&&x!=='open';$('gMode').hidden=x==='cheque'||x==='open';
+if(x==='open'||x==='payment')$('fPdir').innerHTML=(x==='open'?[['in','openIn'],['out','openOut']]:[['in','gotMoney'],['out','gaveMoney']]).map(([k,l])=>`<option value="${k}">${t(l)}</option>`).join('');
+document.querySelector('label[for=fPdir]').textContent=t(x==='open'?'openL':'dueL2');$('gParty').hidden=x==='salary';if(x==='payment'||x==='open')$('gParty').hidden=false;
 $('gDue').hidden=!(x==='income'||x==='expense');
 partyDl();
 $('cats').innerHTML=catList(x).map(v=>`<option value="${esc(v)}">`).join('');}
@@ -966,7 +1006,7 @@ setType(e?e.type:curType);
 $('fAmt').value=e?e.amount:'';$('fDate').value=e?e.date:today();$('fCat').value=e&&e.cat||'';$('fParty').value=e&&e.party||'';
 $('fNote').value=e&&e.note||'';$('fMode').value=e&&e.mode&&e.mode!=='cheque'?e.mode:'cash';$('fDir').value=e&&e.dir||'in';$('fChqNo').value=e&&e.chqNo||'';$('fBank').value=e&&e.bank||'';$('fChqSt').value=e&&e.status||'pending';
 if(e&&e.worker)$('fWorker').value=e.worker;
-$('fDue').value=e&&(+e.due||0)?e.due:'';$('fPdir').value=e&&e.type==='payment'?(e.dir||'in'):'in';
+$('fDue').value=e&&(+e.due||0)?e.due:'';$('fPdir').value=e&&(e.type==='payment'||e.type==='open')?(e.dir||'in'):'in';
 $('fFor').value=e&&e.type==='salary'?(e.forMonth||String(e.date).slice(0,7)):wm();$('fAmt').dataset.touched=e?'1':'';if(!e)suggestAmt();
 partyDl();
 if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode;$('seg').hidden=advMode; $('catEdit').hidden=expQuick;$('fChips').hidden=true;
@@ -974,7 +1014,7 @@ if(expQuick){$('seg').hidden=true;$('gDue').hidden=true;$('fTitle').textContent=
 $('fChips').innerHTML=catList('expense').slice(0,8).map(v=>`<button type="button" data-v="${esc(v)}">${esc(String(v).split(' / ')[L==='hi'?0:1]||v)}</button>`).join('')}
 $('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
 }
-const close=()=>{$('sheet').hidden=true};
+const close=()=>{$('sheet').hidden=true;if(curType==='open')curType='income'};
 $('fChips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)$('fCat').value=b.dataset.v});
 function suggestAmt(){if(editId||advMode||curType!=='salary'||$('fAmt').dataset.touched)return;const w=workers.find(x=>x.name===$('fWorker').value);if(!w)return;const c=wCalc(w,$('fFor').value||wm());$('fAmt').value=c.left>0?Math.round(c.left*100)/100:''}
 $('fAmt').addEventListener('input',()=>{$('fAmt').dataset.touched='1'});
@@ -987,12 +1027,13 @@ ev.preventDefault();if(busy)return;
 const amt=parseFloat($('fAmt').value);
 if(!(amt>0)){$('fErr').textContent=t('errAmt');return}
 if(curType==='salary'&&!$('fWorker').value){$('fErr').textContent=t('errW');return}
-if(curType==='payment'&&!$('fParty').value.trim()){$('fErr').textContent=t('errParty');return}
+if((curType==='payment'||curType==='open')&&!$('fParty').value.trim()){$('fErr').textContent=t('errParty');return}
 const prev=entries.find(x=>x.id===editId);
+if(isLk($('fDate').value||today())||(prev&&isLk(prev.date))){$('fErr').textContent=t('lockedMsg');return}
 const c=curType;
 const e={id:editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),type:c,amount:amt,date:$('fDate').value||today(),
 cat:(c==='income'||c==='expense')?$('fCat').value.trim():(c==='salary'&&advMode?'advance':''),party:c==='salary'?'':$('fParty').value.trim(),note:$('fNote').value.trim(),
-mode:c==='cheque'?'cheque':$('fMode').value,worker:c==='salary'?$('fWorker').value:'',dir:c==='cheque'?$('fDir').value:c==='payment'?$('fPdir').value:'',
+mode:c==='cheque'?'cheque':$('fMode').value,worker:c==='salary'?$('fWorker').value:'',dir:c==='cheque'?$('fDir').value:(c==='payment'||c==='open')?$('fPdir').value:'',
 chqNo:c==='cheque'?$('fChqNo').value.trim():'',bank:c==='cheque'?$('fBank').value.trim():'',status:c==='cheque'?$('fChqSt').value:'',
 by:prev?prev.by:'',at:prev?prev.at:Date.now(),editedBy:'',forMonth:c==='salary'&&!advMode?($('fFor').value||$('fDate').value.slice(0,7)):'',
 due:(c==='income'||c==='expense')?Math.max(0,Math.min(parseFloat($('fDue').value)||0,amt)):0};
@@ -1002,6 +1043,7 @@ catch(err){$('fErr').textContent=t('errSave')+(err&&err.message||err)}
 finally{busy=false;$('fSave').disabled=false}
 });
 $('fDel').addEventListener('click',async()=>{
+{const pe=entries.find(x=>x.id===editId);if(pe&&isLk(pe.date)){$('fErr').textContent=t('lockedMsg');return}}
 if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent=t('sure');return}
 busy=true;try{const d=await call('deleteEntry',editId);busy=false;close();take(d);toast(t('deleted'))}catch(err){$('fErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}
 });
@@ -1157,6 +1199,7 @@ rate:L.querySelector('.dr')?parseFloat(L.querySelector('.dr').value)||0:0,
 note:L.querySelector('.dn').value.trim(),off:''})}
 if(bad)break}
 if(bad){$('dErr').textContent=bad;return}
+if(isLk(d)){$('dErr').textContent=t('lockedMsg');return}
 busy=true;$('dErr').textContent='';
 try{const r=await call('saveDay',rows);busy=false;take(r);dayDirty=false;go('workers');toast(t('savedAll'))}
 catch(err){$('dErr').textContent=t('errSave')+(err&&err.message||err)}finally{busy=false}});
@@ -1199,6 +1242,7 @@ const q=parseFloat($('wlQty').value)||0;
 if(!off&&!(q>0)){$('wErr').textContent=t('errQty');return}
 if(busy)return;$('wErr').textContent='';busy=true;
 const date=$('wlDate').value||today();
+if(isLk(date)){$('wErr').textContent=t('lockedMsg');busy=false;return}
 try{const d=await call('saveWork',{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
 wid:wId,date:date,qty:off?0:q,rate:parseFloat($('wlRate').value)||0,unit:$('wlUnit').value.trim(),off:off?'yes':'',note:$('wlNote').value.trim()});
 busy=false;$('wlQty').value='';$('wlNote').value='';take(d);$('wSheet').hidden=true;toast(t('saved'))}
@@ -1299,6 +1343,8 @@ return Object.values(map).sort((x,y)=>y.d.localeCompare(x.d)||x.p.localeCompare(
 const r3=v=>Math.round(v*1000)/1000;
 function renderHome(){
 if(!owner)return;
+{const m=wm(),lk=isLk(m+'-01'),mn=t('months')[+m.slice(5,7)-1]+' '+m.slice(0,4);
+$('hLockT').innerHTML=(lk?'🔒 ':'')+`<b>${esc(mn)}</b> — ${t(lk?'lockSt1':'lockSt0')}`;$('hLockB').textContent=t(lk?'lockOff':'lockOn');$('hLockB').dataset.m=m;$('hLockB').dataset.on=lk?'':'1'}
 const rows=entries.filter(e=>!isCut(e)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0)).slice(0,5);
 $('hList').innerHTML=rows.length?rows.map(rowHtml).join(''):`<div class="empty">${t('empty')}</div>`;
 const ms=matchList();
@@ -1308,6 +1354,28 @@ return `<div class="chk"><span>${esc(o.p)} · ${esc(dt)}<br><span class="s">${ms
 $('q').addEventListener('input',render);$('ft').addEventListener('change',render);
 $('mon').addEventListener('change',()=>{month=$('mon').value;render()});
 $('lang').addEventListener('click',()=>{L=L==='hi'?'en':'hi';try{localStorage.setItem('khata-lang',L)}catch(_){}applyLang();$('status').textContent=loaded?t('hello')+' '+meName+' · '+t('synced'):t('loading')});
+
+// ---------- month lock, change log ----------
+$('hLockB').addEventListener('click',async()=>{const b=$('hLockB');if(busy)return;busy=true;
+try{const d=await call2('setLock',b.dataset.m,b.dataset.on==='1');take(d);toast(t(b.dataset.on==='1'?'lockedOk':'unlockedOk'))}
+catch(err){toast(t('errSave')+(err&&err.message||err),5000)}finally{busy=false}});
+let lgRows=[];
+const lgDt=ms=>{const d=new Date(+ms);return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function lgWhat(r){const p=String(r.what||'').split(' | ');if(r.kind==='entry'&&p.length>=3)return (t('type')[p[0]]||p[0])+' '+inr(+p[1]||0)+' · '+p[2].split('-').reverse().join('-')+(p[3]?' · '+p[3]:'');return r.what}
+function lgPrev(r){if(r.act!=='edit'||!r.data)return '';try{const o=JSON.parse(r.data);return t('wasL')+': '+(t('type')[o.type]||o.type)+' '+inr(+o.amount||0)+' · '+String(o.date).split('-').reverse().join('-')+(o.party||o.worker||o.cat?' · '+(o.party||o.worker||o.cat):'')}catch(_){return ''}}
+function renderLog(){const L=$('lgOut');
+L.innerHTML=lgRows.length?lgRows.map(r=>`<div class="box" style="margin-bottom:8px"><b>${esc(t('act')[r.act]||r.act)}${r.kind==='work'?' · '+esc(t('kWork')):r.kind==='worker'?' · '+esc(t('kWorker')):''}</b><div class="s">${esc(lgWhat(r))}</div>${lgPrev(r)?`<div class="s">${esc(lgPrev(r))}</div>`:''}<div class="s">${esc(r.by||'')} · ${lgDt(r.at)}</div>${r.act==='delete'&&r.kind==='entry'&&r.data&&!r.done?`<button class="ghost" type="button" data-u="${esc(r.id)}" style="margin-top:6px">${esc(t('undo'))}</button>`:''}</div>`).join(''):`<div class="empty">${t('logEmpty')}</div>`}
+async function openLog(){lgRows=[];$('lgOut').innerHTML=`<div class="empty">…</div>`;$('lgSheet').hidden=false;
+try{lgRows=await call0('getLog')||[]}catch(err){$('lgOut').innerHTML=`<div class="empty">${esc(t('errSave')+(err&&err.message||err))}</div>`;return}
+renderLog()}
+$('hLogB').addEventListener('click',openLog);
+$('lgClose').addEventListener('click',()=>{$('lgSheet').hidden=true});
+$('lgSheet').addEventListener('click',async ev=>{if(ev.target.id==='lgSheet'){$('lgSheet').hidden=true;return}
+const b=ev.target.closest('button[data-u]');if(!b||busy)return;const r=lgRows.find(x=>x.id===b.dataset.u);if(!r)return;
+let o;try{o=JSON.parse(r.data)}catch(_){return}
+o.amount=+o.amount||0;o.due=+o.due||0;o.at=+o.at||Date.now();busy=true;
+try{const d=await call0('saveEntry',o);take(d);r.done=1;renderLog();toast(t('restored'))}
+catch(err){toast(t('errSave')+(err&&err.message||err),5000)}finally{busy=false}});
 
 let lTab='party',lEdit=null; function openLists(tab){lTab=tab||'party';lEdit=null;$('lErr').textContent='';$('lSheet').hidden=false;renderLists()} function call2(fn,a,b){return raw(fn,token,a,b).catch(err=>{if(String(err&&err.message||err).includes('LOGIN'))logout();throw err})} function lErrMsg(err){const m=String(err&&err.message||err);return m.includes('EXISTS')?t('dupName'):t('errSave')+m} function renderLists(){ const tabs={party:'lTabP',item:'lTabI',rate:'lTabR',wtype:'lTabT'}; for(const b of $('lSeg').children){b.textContent=t(tabs[b.dataset.l]);b.setAttribute('aria-pressed',String(b.dataset.l===lTab))} $('lParty').hidden=lTab!=='party';$('lItem').hidden=lTab!=='item';$('lRate').hidden=lTab!=='rate';$('lWt').hidden=lTab!=='wtype';if(lTab==='wtype')renderWt(); $('lpSave').textContent=t('save');$('liSave').textContent=t('save'); const rowL=(kind,x,sub)=>`<div class="box lsr" data-k2="${kind}" data-id="${esc(x.id)}"><div><b style="font-size:16px">${esc(x.name)}</b><div class="s">${esc(sub)}</div></div>${x.active?'':`<span class="s">${t('closedTag')}</span>`}</div>`; const ls=a=>a.slice().sort((x,y)=>(y.active-x.active)||x.name.localeCompare(y.name)); $('lpList').innerHTML=parties.length?ls(parties).map(x=>rowL('party',x,x.phone)).join(''):`<div class="empty">${t('noParties')}</div>`; $('liList').innerHTML=items.length?ls(items).map(x=>rowL('item',x,x.unit)).join(''):`<div class="empty">${t('noItems')}</div>`; const pOn=lEdit&&lEdit.kind==='party'?parties.find(x=>x.id===lEdit.id):null,iOn=lEdit&&lEdit.kind==='item'?items.find(x=>x.id===lEdit.id):null; $('lpOff').hidden=!pOn;if(pOn)$('lpOff').textContent=t(pOn.active?'closeItem':'openItem'); $('liOff').hidden=!iOn;if(iOn)$('liOff').textContent=t(iOn.active?'closeItem':'openItem'); if(lTab==='rate'){const pv=$('lrP').value,iv=$('lrI').value; $('lrP').innerHTML=optsHtml(dpNames(),pv,t('pickParty')).replace(/<option value="__new">.*<\/option>/,''); $('lrI').innerHTML=optsHtml(dpItems(),iv,t('pickItem')).replace(/<option value="__new">.*<\/option>/,''); const g={};for(const r of rates)(g[r.party]=g[r.party]||[]).push(r); const ks=Object.keys(g).sort((a,b)=>a.localeCompare(b)); $('lrList').innerHTML=ks.length?ks.map(k=>`<div class="lgrp">${esc(k)}</div>`+g[k].sort((a,b)=>a.item.localeCompare(b.item)).map(r=>`<div class="box lsr" data-r="${esc(r.id)}"><b style="font-size:16px">${esc(r.item)}</b><span class="s">${t('pGives')} ${inr(r.prate)} · ${t('wGets')} ${inr(r.wrate)} · ${t('margin')} ${inr(r.prate-r.wrate)}</span></div>`).join('')).join(''):`<div class="empty">${t('noRates')}</div>`; rateSync()}}
 function renderWt(){$('ltSave').textContent=t('save');{const gv=$('ltGroup').value||'P';$('ltGroup').innerHTML=`<option value="P">${esc(t('grpP'))}</option><option value="G">${esc(t('grpG'))}</option>`;$('ltGroup').value=gv}
