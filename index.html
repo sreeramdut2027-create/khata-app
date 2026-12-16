@@ -162,8 +162,10 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 </div>
 </section>
 <section id="vSummary" hidden><div id="smOut"></div></section>
+<section id="vInv" hidden><div id="ivOut"></div></section>
 <section id="vMore" hidden>
 <button class="ghost mb" type="button" data-m="summary" data-k="smBtn"></button>
+<button class="ghost mb" type="button" data-m="inv" data-k="invBtn"></button>
 <button class="ghost mb" type="button" data-m="all" data-k="tabAll"></button>
 <button class="ghost mb" type="button" data-m="cheques" data-k="tabC"></button> <button class="ghost mb" type="button" data-m="lots" data-k="lotChkB"></button>
 <button class="ghost mb" type="button" id="listBtn" data-k="listBtn"></button>
@@ -410,6 +412,20 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div class="acts"><button class="ghost" type="button" id="rClose" data-k="close"></button></div>
 </div>
 </div>
+<div class="sheet" id="iSheet" hidden>
+<div class="form f" id="iForm">
+<h2 id="iTitle"></h2>
+<div class="seg aseg" id="iSeg"><button type="button" data-i="inv"></button><button type="button" data-i="ret"></button></div>
+<label for="iWho" data-k="invWho"></label><input id="iWho" autocomplete="off">
+<div class="two"><div><label for="iAmt" data-k="amount"></label><input id="iAmt" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="iDate" data-k="date"></label><input id="iDate" type="date"></div></div>
+<div id="gIk"><label for="iKind" data-k="invKind"></label><select id="iKind"></select></div>
+<div id="gIm"><label for="iMode" data-k="mode"></label><select id="iMode"></select></div>
+<label for="iNote" data-k="note"></label><input id="iNote">
+<div class="err" id="iErr"></div>
+<div class="acts"><button class="pri" type="button" id="iSave" data-k="save"></button><button class="del" type="button" id="iDel" hidden></button><button class="ghost" type="button" id="iCancel" data-k="cancel"></button></div>
+</div>
+</div>
 <div class="sheet login" id="auth" hidden>
 <form class="form f" id="authForm" autocomplete="off">
 <h2 id="aTitle"></h2>
@@ -513,7 +529,8 @@ const mk=v=>hideAmt?'₹ ••••':v;
 
 const isCut=e=>e.type==='salary'&&e.cat==='advcut',isAdv=e=>e.type==='salary'&&e.cat==='advance'; let book='day';
 const PRE='पेशगी-डिपॉज़िट / Prepaid-Deposit',CASHP='शुरुआती नकद',isPre=e=>e.type==='expense'&&e.cat===PRE;
-const sign=e=>isCut(e)||isPre(e)?0:e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
+const INV='निवेश / Investment',RET='निवेश वापसी / Investor return',isInv=e=>e.type==='expense'&&e.cat===INV,isRet=e=>e.type==='expense'&&e.cat===RET,isIv=e=>isInv(e)||isRet(e);
+const sign=e=>isCut(e)||isPre(e)||isIv(e)?0:e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
 const isIn=e=>e.type==='income'||((e.type==='cheque'||e.type==='payment')&&e.dir==='in');
 const who=id=>id?(users[id]||''):'';
 
@@ -582,7 +599,7 @@ const me_=entries.filter(inMonth);let tin=0,tout=0,tsal=0;
 for(const e of me_){const s=sign(e),a=+e.amount||0;if(s>0)tin+=a;else if(s<0){if(e.type!=='salary')tout+=a}}
 tsal=month==='all'?salCostAll():salCostM(month);
 for(const e of me_){if(e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e)))tin+=+e.amount||0} const p=tin-tout-tsal;
-let ci=0,ce=0,cs=0;for(const e of me_){const a=+e.amount||0,mv=a-(+e.due||0);if(e.type==='income')ci+=mv;else if(e.type==='expense'){if(!isPre(e))ce+=mv}else if(e.type==='payment'){if(e.dir==='in')ci+=a;else ce+=a}else if(e.type==='salary'&&!isAdv(e))cs+=a}
+let ci=0,ce=0,cs=0;for(const e of me_){const a=+e.amount||0,mv=a-(+e.due||0);if(e.type==='income')ci+=mv;else if(e.type==='expense'){if(!isPre(e)&&!isIv(e))ce+=mv}else if(e.type==='payment'){if(e.dir==='in')ci+=a;else ce+=a}else if(e.type==='salary'&&!isAdv(e))cs+=a}
 const pk=book==='pakki',V=pk?{i:ci,o:ce,s:cs,p:ci-ce-cs}:{i:tin,o:tout,s:tsal,p:p};
 $('profit').textContent=mk((V.p<0?'−':'')+inr(Math.abs(V.p)));
 $('plabel').textContent=(pk?t('bkPk')+' · ':'')+(month==='all'?t('pAll'):t('pMonth'));
@@ -593,7 +610,7 @@ $('tChq').textContent=entries.filter(e=>e.type==='cheque'&&e.status==='pending')
 const BANKM=['upi','bank','card'];let cash=0,bank=0;
 for(const e of entries){const a=+e.amount||0;let d=0;
 const moved=a-(+e.due||0);
-if(e.type==='income')d=moved;else if(e.type==='expense')d=-moved;else if(e.type==='salary'&&!isCut(e))d=-a;
+if(e.type==='income')d=moved;else if(e.type==='expense')d=isInv(e)?0:-moved;else if(e.type==='salary'&&!isCut(e))d=-a;
 else if(e.type==='payment')d=e.dir==='in'?a:-a;
 else if(e.type==='open'&&pname(e)===CASHP)d=a;
 else if(e.type==='cheque'&&e.status==='cleared')d=e.dir==='in'?a:-a;
@@ -606,16 +623,16 @@ const rows=me_.filter(e=>!isCut(e)&&(!ft||e.type===ft)&&(!q||[e.cat,e.party,e.no
 $('list').innerHTML=rows.length?rows.map(rowHtml).join(''):`<div class="empty">${entries.length?t('noMatch'):t('empty')}</div>`;
 const sIn=rows.filter(e=>sign(e)>0).reduce((s,e)=>s+(+e.amount||0),0),sOut=rows.filter(e=>sign(e)<0).reduce((s,e)=>s+(+e.amount||0),0);
 $('listSum').innerHTML=`<span>${rows.length} ${t('entries')}</span><span class="num">${t('jama')} ${inr(sIn)} · ${t('kharch')} ${inr(sOut)}</span>`;
-renderWorkers();renderCheques();renderParties();renderJob();renderHome();renderNav();if(view==='summary')renderSummary();
+renderWorkers();renderCheques();renderParties();renderJob();renderHome();renderNav();if(view==='summary')renderSummary();if(view==='inv')renderInv();
 }
 function rowHtml(e){
 const parts=String(e.date).split('-'),m=+parts[1]||1,d=+parts[2]||1;
-const title=e.type==='open'?(pname(e)===CASHP?t('cashT'):`${t('type').open}${e.party?' · '+e.party:''}`):e.type==='payment'?`${t('type').payment} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:e.type==='salary'?`${isAdv(e)?t('advance'):t('salary')}: ${e.worker||''}`:e.type==='cheque'?`${t('chq')} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:(e.cat||t('type')[e.type]);
+const title=isIv(e)?ivTitle(e):e.type==='open'?(pname(e)===CASHP?t('cashT'):`${t('type').open}${e.party?' · '+e.party:''}`):e.type==='payment'?`${t('type').payment} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:e.type==='salary'?`${isAdv(e)?t('advance'):t('salary')}: ${e.worker||''}`:e.type==='cheque'?`${t('chq')} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:(e.cat||t('type')[e.type]);
 const sub=[e.type!=='cheque'&&e.party,e.type==='cheque'&&e.chqNo&&(t('no')+' '+e.chqNo),e.type==='cheque'&&e.bank,e.type==='open'&&pname(e)!==CASHP&&t(e.dir==='in'?'openIn':'openOut'),e.type!=='cheque'&&e.type!=='open'&&e.mode&&(t('md')[e.mode]||e.mode),e.note].filter(Boolean).join(' · ');
 const w=who(e.by);
-const chip=e.type==='cheque'?`<span class="chip ${e.status==='pending'?'pend':e.status==='bounced'?'bounce':''}">${t('st')[e.status]||''}</span>`:`<span class="chip">${t('type')[e.type]}</span>`;
+const chip=e.type==='cheque'?`<span class="chip ${e.status==='pending'?'pend':e.status==='bounced'?'bounce':''}">${t('st')[e.status]||''}</span>`:`<span class="chip">${isIv(e)?t(isInv(e)?'invChip':'retChip'):t('type')[e.type]}</span>`;
 const cash0=e.type==='open'&&pname(e)===CASHP,cls=isIn(e)||cash0?'in':'out';
-return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${e.type==='open'&&!cash0?'':cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
+return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${(e.type==='open'&&!cash0)||isInv(e)?'':cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
 }
 // a worker's photo travels once and then lives in the phone's own storage
 const photos={};
@@ -711,6 +728,53 @@ return Math.round(b*100)/100}
 function partyBal(name){return partyBalAt(name,null)}
 function partyNames(){return [...new Set(entries.filter(e=>pname(e)&&pname(e)!==CASHP&&((+e.due||0)>0||e.type==='payment'||e.type==='open'||(e.type==='cheque'&&e.status==='cleared'))).map(pname).concat(parties.filter(x=>x.active).map(x=>x.name)).concat(work.map(x=>x.party).filter(Boolean)))]}
 function balText(b){return b>0?`${t('toGet')} ${inr(b)}`:b<0?`${t('toGive')} ${inr(-b)}`:t('settled')}
+
+Object.assign(T.hi,{invBtn:'निवेश',invT:'निवेश',invChip:'निवेश',retChip:'वापसी',retT:'निवेशक को वापसी',invWho:'निवेशक का नाम',invKind:'किस चीज़ का',invNew:'निवेश आया',invRetB:'वापसी दी',invNewT:'नया निवेश',invEditT:'निवेश बदलें',invAdd:'+ निवेश जोड़ें',invRetAdd:'+ वापसी दी',invTot:'कुल निवेश',invGot:'अब तक लौटा',invLeft:'बाकी लौटाना',invDue:'नियम से अब तक बनता',invPay:'अभी देना बनता',invEnt:'निवेश की एंट्री',invRets:'वापसी की एंट्री',invNone:'अभी कोई एंट्री नहीं।',invMon:'महीने-वार बँटवारा',invProfit:'मुनाफ़ा',invToInv:'निवेशक को वापसी',invSplit:'बाकी मुनाफ़ा (आधा-आधा)',invHalfI:'निवेशक का आधा',invHalfO:'दूसरे पार्टनर का आधा',invNote:'असली पैसा तब माना जाएगा जब "वापसी दी" की एंट्री डलेगी।',errWho:'निवेशक का नाम लिखिए।',invBox:'निवेश और मुनाफ़े का बँटवारा',invK:{machine:'मशीनरी',deposit:'डिपॉज़िट',setup:'शुरुआती खर्च'}});
+Object.assign(T.en,{invBtn:'Investment',invT:'Investment',invChip:'Invest',retChip:'Return',retT:'Return to investor',invWho:'Investor name',invKind:'What for',invNew:'Investment in',invRetB:'Returned',invNewT:'New investment',invEditT:'Edit investment',invAdd:'+ Add investment',invRetAdd:'+ Return given',invTot:'Total invested',invGot:'Returned so far',invLeft:'Still to return',invDue:'Due by the rule so far',invPay:'Due now',invEnt:'Investment entries',invRets:'Return entries',invNone:'No entries yet.',invMon:'Month-wise split',invProfit:'Profit',invToInv:'Return to investor',invSplit:'Rest of profit (50-50)',invHalfI:"Investor's half",invHalfO:"Other partner's half",invNote:'Money counts as returned only when a "Return given" entry is added.',errWho:'Enter the investor name.',invBox:'Investment and profit split',invK:{machine:'Machinery',deposit:'Deposit',setup:'Setup cost'}});
+function ivTitle(e){return isInv(e)?(t('invK')[e.bank]||t('invT')):t('retT')+(e.worker?' · '+e.worker:'')}
+function profitM(mm){let tin=0,tout=0;for(const e of entries){if(!String(e.date).startsWith(mm))continue;const sg=sign(e),a=+e.amount||0;if(sg>0)tin+=a;else if(sg<0&&e.type!=='salary')tout+=a;if(e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e)))tin+=a}return tin-tout-salCostM(mm)}
+function invCalc(){const I=entries.filter(isInv),Rt=entries.filter(isRet),sm=a=>a.reduce((x,e)=>x+(+e.amount||0),0),R=x=>Math.round(x*100)/100;
+const tot=R(sm(I)),ret=R(sm(Rt));const ms=new Set();I.concat(Rt).forEach(e=>ms.add(String(e.date).slice(0,7)));entries.forEach(e=>ms.add(String(e.date).slice(0,7)));
+const arr=[...ms].filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();const rows=[];let allocSo=0;
+if(arr.length){let [y,m]=arr[0].split('-').map(Number);const end=arr[arr.length-1];
+for(let g=0;g<600;g++){const mm=y+'-'+String(m).padStart(2,'0');if(mm>end)break;
+const cumInv=sm(I.filter(e=>String(e.date).slice(0,7)<=mm)),out=Math.max(cumInv-allocSo,0),P=profitM(mm),pos=Math.max(P,0),a=Math.min(pos,out),rest=pos-a;
+rows.push({m:mm,P:R(P),a:R(a),rest:R(rest)});allocSo+=a;m++;if(m>12){m=1;y++}}}
+const who=(I.concat(Rt).sort((a,b)=>(+b.at||0)-(+a.at||0))[0]||{}).worker||'';
+return{tot:tot,ret:ret,bal:R(tot-ret),rows:rows,due:R(allocSo),pay:R(Math.max(allocSo-ret,0)),who:who}}
+function invBox(mm){const c=invCalc();if(!(c.tot>0))return'';const r=c.rows.find(x=>x.m===mm);if(!r)return'';const M=x=>esc(mk(inr(Math.abs(x)))),row=(l,v,k)=>`<div class="lrow"><span>${esc(l)}</span><b class="num ${k||''}">${v}</b></div>`;
+return `<h3 class="h3">${esc(t('invBox'))}</h3><div class="box">${row(t('invProfit'),esc(mk((r.P<0?'−':'')+inr(Math.abs(r.P)))))}${row(t('invToInv'),M(r.a),'get')}${row(t('invSplit'),M(r.rest))}${row(t('invHalfI'),M(r.rest/2))}${row(t('invHalfO'),M(r.rest/2))}${row(t('invLeft'),M(c.bal),'give')}<div class="s" style="padding-top:6px">${esc(t('invNote'))}</div></div>`}
+function renderInv(){const o=$('ivOut');if(!o)return;const c=invCalc(),M=x=>esc(mk(inr(Math.abs(x)))),mt=(l,v,k)=>`<div class="box" style="margin:0"><span class="s">${esc(l)}</span><br><b class="num ${k||''}">${v}</b></div>`;
+const I=entries.filter(isInv).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.at-a.at),Rt=entries.filter(isRet).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.at-a.at);
+const lst=a=>a.length?`<div class="ledger">${a.map(rowHtml).join('')}</div>`:`<div class="s" style="padding:6px 0">${esc(t('invNone'))}</div>`;
+const mr=c.rows.filter(x=>x.P||x.a||x.rest).map(x=>`<div class="lrow"><span>${esc(t('months')[+x.m.slice(5)-1].slice(0,3)+' '+x.m.slice(2,4))}</span><span class="num">${esc(mk((x.P<0?'−':'')+inr(Math.abs(x.P))))} → ${esc(mk(inr(x.a)))} + ${esc(mk(inr(x.rest)))}</span></div>`).join('');
+o.innerHTML=`<h2 style="margin:0 0 4px;font-size:20px">${esc(t('invT'))}${c.who?' · '+esc(c.who):''}</h2>`
++`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0">${mt(t('invTot'),M(c.tot))}${mt(t('invGot'),M(c.ret),'get')}${mt(t('invLeft'),M(c.bal),'give')}${mt(t('invPay'),M(c.pay))}</div>`
++`<div class="wrap"><button class="pri" type="button" data-iv="inv">${esc(t('invAdd'))}</button><button class="ghost" type="button" data-iv="ret">${esc(t('invRetAdd'))}</button></div>`
++`<h3 class="h3">${esc(t('invEnt'))}</h3>${lst(I)}<h3 class="h3">${esc(t('invRets'))}</h3>${lst(Rt)}`
++(mr?`<h3 class="h3">${esc(t('invMon'))}</h3><div class="box">${mr}<div class="s" style="padding-top:6px">${esc(t('invProfit'))} → ${esc(t('invToInv'))} + ${esc(t('invSplit'))}</div></div>`:'')
++`<p class="note">${esc(t('invNote'))}</p>`}
+let ivId=null,ivT='inv',ivBusy=false;
+function ivSetT(k){ivT=k;for(const b of $('iSeg').children){b.textContent=t(b.dataset.i==='inv'?'invNew':'invRetB');b.setAttribute('aria-pressed',b.dataset.i===k)}$('gIk').hidden=k!=='inv'}
+function openInv(e,k){ivId=e?e.id:null;ivSetT(e?(isRet(e)?'ret':'inv'):(k||'inv'));$('iTitle').textContent=t(e?'invEditT':'invNewT');$('iErr').textContent='';
+$('iKind').innerHTML=Object.keys(T.hi.invK).map(x=>`<option value="${x}">${esc(t('invK')[x])}</option>`).join('');$('iMode').innerHTML=$('fMode').innerHTML;
+$('iWho').value=e?e.worker||'':invCalc().who;$('iAmt').value=e?e.amount:'';$('iDate').value=e?String(e.date).slice(0,10):today();$('iKind').value=e&&e.bank?e.bank:'machine';$('iMode').value=e&&e.mode?e.mode:'bank';$('iNote').value=e?e.note||'':'';
+$('iDel').hidden=!e;$('iDel').textContent=t('del');$('iDel').dataset.sure='';$('iSheet').hidden=false;setTimeout(()=>$('iAmt').focus(),50)}
+$('iSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)ivSetT(b.dataset.i)});
+$('iCancel').addEventListener('click',()=>{$('iSheet').hidden=true});
+$('iSheet').addEventListener('click',ev=>{if(ev.target.id==='iSheet')$('iSheet').hidden=true});
+$('ivOut').addEventListener('click',ev=>{const b=ev.target.closest('[data-iv]');if(b){openInv(null,b.dataset.iv);return}const r=ev.target.closest('.row[data-id]');if(r){const e=entries.find(x=>x.id===r.dataset.id);if(e)openInv(e)}});
+$('iSave').addEventListener('click',async()=>{if(ivBusy)return;const amt=parseFloat($('iAmt').value);
+if(!(amt>0)){$('iErr').textContent=t('errAmt');return}
+const who=$('iWho').value.trim();if(!who){$('iErr').textContent=t('errWho');return}
+const prev=entries.find(x=>x.id===ivId),dt=$('iDate').value||today();
+if(isLk(dt)||(prev&&isLk(prev.date))){$('iErr').textContent=t('lockedMsg');return}
+const e={id:ivId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),type:'expense',amount:amt,date:dt,cat:ivT==='inv'?INV:RET,party:'',note:$('iNote').value.trim(),mode:$('iMode').value,worker:who,dir:'',chqNo:'',bank:ivT==='inv'?$('iKind').value:'',status:'',by:prev?prev.by:'',at:prev?prev.at:Date.now(),editedBy:'',forMonth:'',due:0};
+ivBusy=true;$('iSave').disabled=true;
+try{const d=await call('saveEntry',e);$('iSheet').hidden=true;take(d);toast(t('saved'))}catch(err){$('iErr').textContent=t('errSave')+(err&&err.message||err)}finally{ivBusy=false;$('iSave').disabled=false}});
+$('iDel').addEventListener('click',async()=>{const b=$('iDel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent=t('sure');return}
+const pe=entries.find(x=>x.id===ivId);if(pe&&isLk(pe.date)){$('iErr').textContent=t('lockedMsg');return}
+try{const d=await call('deleteEntry',ivId);$('iSheet').hidden=true;take(d);toast(t('deleted'))}catch(err){$('iErr').textContent=t('errSave')+(err&&err.message||err)}});
 function renderSummary(){
 const o=$('smOut');
 if(month==='all'){o.innerHTML=`<div class="empty">${esc(t('smPick'))}</div>`;return}
@@ -719,7 +783,7 @@ const bills=R(work.filter(x=>!x.off&&x.party&&inM(x.date)).reduce((a,x)=>a+(+x.q
 let sale=0,recv=0,spend=0,paid=0,pre=0;
 for(const e of entries){if(!inM(e.date))continue;const a=+e.amount||0,d=+e.due||0,pt=!!pname(e)&&pname(e)!==CASHP;
 if(e.type==='income'){sale+=a;recv+=a-d}
-else if(e.type==='expense'){if(isPre(e))pre+=a;else{spend+=a;paid+=a-d}}
+else if(e.type==='expense'){if(isIv(e)){}else if(isPre(e))pre+=a;else{spend+=a;paid+=a-d}}
 else if(e.type==='payment'){if(e.dir==='in')recv+=a;else paid+=a}
 else if(e.type==='cheque'&&e.status==='cleared'){if(e.dir==='in'){recv+=a;if(!pt)sale+=a}else{paid+=a;if(!pt)spend+=a}}}
 const pb=partyNames().map(n=>({n:n,b:partyBalAt(n,end)})).filter(x=>Math.abs(x.b)>=0.5);
@@ -732,7 +796,7 @@ const plist=(a,c)=>a.length?a.map(x=>row(x.n,M(x.b),c)).join(''):`<div class="s"
 o.innerHTML=`<h2 style="margin:0 0 4px;font-size:20px">${esc(t('smT'))} · ${esc(t('months')[+mm.slice(5)-1]+' '+mm.slice(0,4))}</h2>`
 +`<h3 class="h3">${esc(t('smWork'))}</h3><div class="box">${row(t('smBill'),M(R(bills+sale)))}${row(t('smGot'),M(R(recv)),'get')}${row(t('smStart'),M(lena0))}${row(t('smLena'),M(lena),'get')}</div>`
 +`<h3 class="h3">${esc(t('smSpend'))}</h3><div class="box">${row(t('smSpendT'),M(R(spend)))}${row(t('smPaid'),M(R(paid)),'give')}${row(t('smDena'),M(dena),'give')}${row(t('smWk'),M(wk),'give')}${pre?`<div class="s" style="padding-top:6px">${esc(t('smPre'))}: ${M(pre)}</div>`:''}</div>`
-+((cin||cout)?`<div class="box">${row(t('smChq')+' · '+t('smChqIn'),M(cin))}${row(t('smChq')+' · '+t('smChqOut'),M(cout))}</div>`:'')
++invBox(mm)+((cin||cout)?`<div class="box">${row(t('smChq')+' · '+t('smChqIn'),M(cin))}${row(t('smChq')+' · '+t('smChqOut'),M(cout))}</div>`:'')
 +`<h3 class="h3">${esc(t('smPL'))}</h3><div class="box">${plist(pb.filter(x=>x.b>0),'get')}</div>`
 +`<h3 class="h3">${esc(t('smPD'))}</h3><div class="box">${plist(pb.filter(x=>x.b<0).map(x=>({n:x.n,b:-x.b})),'give')}</div>`}
 
@@ -952,21 +1016,21 @@ function repRange(){const f=$('rFrom').value,to=$('rTo').value;
 return entries.filter(e=>(!f||String(e.date)>=f)&&(!to||String(e.date)<=to))}
 function repText(){const ls=repRange();
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const chq=d=>ls.filter(e=>e.type==='cheque'&&e.status==='cleared'&&e.dir===d).reduce((a,e)=>a+(+e.amount||0),0);const inc=sum('income')+chq('in')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0)+chq('out'),sal=salRange($('rFrom').value,$('rTo').value);
+const chq=d=>ls.filter(e=>e.type==='cheque'&&e.status==='cleared'&&e.dir===d).reduce((a,e)=>a+(+e.amount||0),0);const inc=sum('income')+chq('in')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)&&!isIv(e)).reduce((a,x)=>a+(+x.amount||0),0)+chq('out'),sal=salRange($('rFrom').value,$('rTo').value);
 const L=[`${t('title')} · ${t('report')}`,`${$('rFrom').value.split('-').reverse().join('-')} ${t('to')} ${$('rTo').value.split('-').reverse().join('-')}`,'',
 `${t('jama')}: ${inr(inc)}`,`${t('kharch')}: ${inr(exp)}`,`${t('tSal')}: ${inr(sal)}`,`${t('profit')}: ${inr(inc-exp-sal)}`,''];
 for(const ty of ['expense','income']){
-const by={};for(const e of ls.filter(e=>e.type===ty||(e.type==='cheque'&&e.status==='cleared'&&e.dir===(ty==='income'?'in':'out')))){const k=e.type==='cheque'?t('type').cheque:(e.cat||t('noCat'));by[k]=(by[k]||0)+(+e.amount||0)}
+const by={};for(const e of ls.filter(e=>(e.type===ty&&!isIv(e))||(e.type==='cheque'&&e.status==='cleared'&&e.dir===(ty==='income'?'in':'out')))){const k=e.type==='cheque'?t('type').cheque:(e.cat||t('noCat'));by[k]=(by[k]||0)+(+e.amount||0)}
 const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
 if(ks.length){L.push(`${t('type')[ty]} — ${t('catWise')}`);ks.forEach(k=>L.push(`• ${k}: ${inr(by[k])}`));L.push('')}}
 return L.join('\n')}
 function renderRep(){const ls=repRange();
 if(!ls.length){$('rOut').innerHTML=`<div class="empty">${t('noRep')}</div>`;return}
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const chq=d=>ls.filter(e=>e.type==='cheque'&&e.status==='cleared'&&e.dir===d).reduce((a,e)=>a+(+e.amount||0),0);const inc=sum('income')+chq('in')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0)+chq('out'),sal=salRange($('rFrom').value,$('rTo').value);
+const chq=d=>ls.filter(e=>e.type==='cheque'&&e.status==='cleared'&&e.dir===d).reduce((a,e)=>a+(+e.amount||0),0);const inc=sum('income')+chq('in')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)&&!isIv(e)).reduce((a,x)=>a+(+x.amount||0),0)+chq('out'),sal=salRange($('rFrom').value,$('rTo').value);
 let h=`<table class="rep"><tr><td>${t('jama')}</td><td class="num get">${inr(inc)}</td></tr><tr><td>${t('kharch')}</td><td class="num give">${inr(exp)}</td></tr><tr><td>${t('tSal')}</td><td class="num give">${inr(sal)}</td></tr><tr><td><b>${t('profit')}</b></td><td class="num">${inr(inc-exp-sal)}</td></tr>`;
 for(const ty of ['expense','income']){
-const by={};for(const e of ls.filter(e=>e.type===ty||(e.type==='cheque'&&e.status==='cleared'&&e.dir===(ty==='income'?'in':'out')))){const k=e.type==='cheque'?t('type').cheque:(e.cat||t('noCat'));by[k]=(by[k]||0)+(+e.amount||0)}
+const by={};for(const e of ls.filter(e=>(e.type===ty&&!isIv(e))||(e.type==='cheque'&&e.status==='cleared'&&e.dir===(ty==='income'?'in':'out')))){const k=e.type==='cheque'?t('type').cheque:(e.cat||t('noCat'));by[k]=(by[k]||0)+(+e.amount||0)}
 const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
 if(ks.length){h+=`<tr class="h"><td colspan="2">${t('type')[ty]} — ${t('catWise')}</td></tr>`;
 ks.forEach(k=>{h+=`<tr><td>${esc(k)}</td><td class="num">${inr(by[k])}</td></tr>`})}}
@@ -1002,7 +1066,7 @@ d[o[0]]=arr;optSet(o[0],arr);if(d.entries!==entries)entries=d.entries;
 pend++;
 call0(fn,arg).then(real=>{pend--;if(!pend)take(real)},err=>{pend--;toast(t('errSave')+(err&&err.message||err),7000);call0('getAll').then(take,()=>{})});
 return Promise.resolve(d)}
-function take(d){try{localStorage.setItem('khata-data',JSON.stringify(d))}catch(_){}entries=d.entries||[];parties=d.parties||[];items=d.items||[];rates=d.rates||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];lockedM=d.locked||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;loadPhotos();if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('vDay').hidden){if(dayDirty)fillDaySelects();else renderDay()}if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed();if(!$('lSheet').hidden)renderLists();if(!$('vLots').hidden)renderLots();fixAc()} async function refresh(){if(busy||pend||!token)return;for(const x of ['sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet','lgSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
+function take(d){try{localStorage.setItem('khata-data',JSON.stringify(d))}catch(_){}entries=d.entries||[];parties=d.parties||[];items=d.items||[];rates=d.rates||[];work=d.work||[];job=d.job||[];cats=d.cats||[];fixed=d.fixed||[];lockedM=d.locked||[];workers=(d.workers||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));users={};for(const u of (d.users||[]))users[u.id]=u.name;loaded=true;loadPhotos();if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;$('status').textContent=t('hello')+' '+meName+' · '+t('synced');render();if(!$('wSheet').hidden)renderWSheet();if(!$('vDay').hidden){if(dayDirty)fillDaySelects();else renderDay()}if(!$('pSheet').hidden)renderPSheet();if(!$('jSheet').hidden)renderJSheet();if(!$('cSheet').hidden)renderCats();if(!$('xSheet').hidden)renderFixed();if(!$('lSheet').hidden)renderLists();if(!$('vLots').hidden)renderLots();fixAc()} async function refresh(){if(busy||pend||!token)return;for(const x of ['iSheet','sheet','wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet','lgSheet'])if(!$(x).hidden)return;try{take(await call('getAll'))}catch(err){$('status').textContent=t('loadErr')+(err&&err.message||err)}}
 
 
 // ---------- plain dropdowns with "add new" (replace the old type-ahead popups) ----------
@@ -1114,7 +1178,7 @@ $('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')close()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
 $('seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setType(b.dataset.t)});
 $('fab').addEventListener('click',()=>openForm(null));
-const openRow=ev=>{const r=ev.target.closest('.row[data-id]');if(r){const e=entries.find(x=>x.id===r.dataset.id);if(e)openForm(e)}};
+const openRow=ev=>{const r=ev.target.closest('.row[data-id]');if(r){const e=entries.find(x=>x.id===r.dataset.id);if(e){if(isIv(e))openInv(e);else openForm(e)}}};
 for(const id of ['list','cList','hList']){$(id).addEventListener('click',openRow);$(id).addEventListener('keydown',ev=>{if(ev.key==='Enter')openRow(ev)})}
 let wId=null,wPhoto;
 const kRateKey={daily:'rateD',piece:'rateP',monthly:'rateM'};
@@ -1316,13 +1380,13 @@ busy=true;try{const d=await call('deleteWork',b.dataset.d);busy=false;take(d);to
 $('wPay').addEventListener('click',()=>{const w=workers.find(x=>x.id===wId);if(!w)return;const m=wm();$('wSheet').hidden=true;curType='salary';openForm(null);$('fWorker').value=w.name;$('fFor').value=m;$('fAmt').dataset.touched='';suggestAmt()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$('wSheet').hidden=true});
 // ---------- two sides: worker side is open, owner side needs the owner PIN ----------
-const SECT={home:'vHome',parties:'vParties',workers:'vWorkers',job:'vJob',more:'vMore',all:'vAll',cheques:'vCheques',day:'vDay',lots:'vLots',summary:'vSummary'};
-const NAVOF={summary:'more',all:'more',cheques:'more',lots:'more',day:'workers'};
-const OWNV=['summary','home','parties','job','more','all','cheques','lots'];
+const SECT={home:'vHome',parties:'vParties',workers:'vWorkers',job:'vJob',more:'vMore',all:'vAll',cheques:'vCheques',day:'vDay',lots:'vLots',summary:'vSummary',inv:'vInv'};
+const NAVOF={summary:'more',all:'more',cheques:'more',lots:'more',inv:'more',day:'workers'};
+const OWNV=['summary','home','parties','job','more','all','cheques','lots','inv'];
 function go(v){if(!owner&&OWNV.includes(v))v='day';view=v;
 for(const k in SECT)$(SECT[k]).hidden=k!==v;
 if(v==='day'){$('daP').value='';$('daI').value='';if(!$('dDate').value)$('dDate').value=today();$('dErr').textContent='';dayDirty=false;renderDay()}
-if(v==='lots')renderLots();if(v==='summary')renderSummary();$('fab').hidden=!(owner&&(v==='home'||v==='all'));
+if(v==='lots')renderLots();if(v==='summary')renderSummary();if(v==='inv')renderInv();$('fab').hidden=!(owner&&(v==='home'||v==='all'));
 document.querySelector('.cover').classList.toggle('slim',v!=='home');
 renderNav();scrollTo(0,0)}
 const IC={home:'M5 12l-2 0l9 -9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6',
@@ -1355,7 +1419,7 @@ $('hAddB').addEventListener('click',()=>openForm(null));
 $('eye').addEventListener('click',()=>{hideAmt=!hideAmt;try{localStorage.setItem('khata-show',hideAmt?'0':'1')}catch(_){}render()});
 $('lockBtn').addEventListener('click',()=>lockNow());
 function lockNow(){owner=false;month=today().slice(0,7);
-for(const x of ['sheet','wSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet','kSheet'])$(x).hidden=true;
+for(const x of ['iSheet','sheet','wSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet','kSheet'])$(x).hidden=true;
 render();go('day')}
 // worker sheet tabs: Account and Advance hold money, so they ask for the owner PIN
 function wTab(i,force){
