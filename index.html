@@ -141,6 +141,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div class="hbar"><button class="pri" type="button" id="hAddB" data-k="hAdd"></button><button class="ghost" type="button" id="hDayB" data-k="hDay"></button></div>
 <div class="box mny" id="hLock"><span id="hLockT"></span><button class="ghost" type="button" id="hLockB" style="margin-top:8px;width:100%;justify-content:center"></button></div>
 <button class="ghost mny" type="button" id="hLogB" style="width:100%;justify-content:center;margin:8px 0" data-k="logT"></button>
+<button class="ghost mny" type="button" id="hCashB" style="width:100%;justify-content:center;margin:0 0 8px" data-k="cashT"></button>
 <h3 class="h3" data-k="chkT"></h3>
 <div class="box" id="hChk"></div>
 <h3 class="h3" data-k="recentT"></h3>
@@ -506,13 +507,15 @@ const t=k=>T[L][k];
 let hideAmt=true;try{hideAmt=localStorage.getItem('khata-show')!=='1'}catch(_){}
 const mk=v=>hideAmt?'₹ ••••':v;
 
-const isCut=e=>e.type==='salary'&&e.cat==='advcut',isAdv=e=>e.type==='salary'&&e.cat==='advance'; const sign=e=>isCut(e)?0:e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
+const isCut=e=>e.type==='salary'&&e.cat==='advcut',isAdv=e=>e.type==='salary'&&e.cat==='advance'; const PRE='पेशगी-डिपॉज़िट / Prepaid-Deposit',CASHP='शुरुआती नकद',isPre=e=>e.type==='expense'&&e.cat===PRE;
+const sign=e=>isCut(e)||isPre(e)?0:e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
 const isIn=e=>e.type==='income'||((e.type==='cheque'||e.type==='payment')&&e.dir==='in');
 const who=id=>id?(users[id]||''):'';
 
 Object.assign(T.hi,{"openT": "पुराना बकाया", "openIn": "वह हमें देगा (लेना है)", "openOut": "हम उसे देंगे (देना है)", "openL": "किसका बकाया", "openBtn": "+ पुराना बकाया जोड़ें", "overdue": "{n} दिन से पैसा नहीं आया", "lockSt0": "खुला है", "lockSt1": "बंद है", "lockOn": "🔒 यह महीना बंद करो", "lockOff": "🔓 यह महीना फिर खोलो", "lockedMsg": "यह महीना बंद है। पहले होम में जाकर महीना खोलिए।", "lockedOk": "महीना बंद हो गया", "unlockedOk": "महीना खुल गया", "logT": "बदलाव का रिकॉर्ड", "logNote": "किसने क्या जोड़ा, बदला या हटाया। हटाई हुई एंट्री यहाँ से वापस ला सकते हैं।", "logEmpty": "अभी कोई रिकॉर्ड नहीं।", "undo": "वापस लाओ", "restored": "वापस आ गया", "wasL": "पहले", "kWork": "हाज़िरी", "kWorker": "कारीगर"});Object.assign(T.en,{"openT": "Opening balance", "openIn": "They will pay us (to get)", "openOut": "We will pay them (to give)", "openL": "Whose balance", "openBtn": "+ Add old balance", "overdue": "No payment for {n} days", "lockSt0": "is open", "lockSt1": "is locked", "lockOn": "🔒 Lock this month", "lockOff": "🔓 Unlock this month", "lockedMsg": "This month is locked. Unlock it from Home first.", "lockedOk": "Month locked", "unlockedOk": "Month unlocked", "logT": "Change log", "logNote": "Who added, changed or deleted what. A deleted entry can be brought back from here.", "logEmpty": "No records yet.", "undo": "Bring back", "restored": "Restored", "wasL": "Before", "kWork": "attendance", "kWorker": "worker"});
 T.hi.type.open='पुराना बकाया';T.en.type.open='Opening balance';T.hi.act={add:'जोड़ा',edit:'बदला',delete:'हटाया',day:'हाज़िरी'};T.en.act={add:'Added',edit:'Changed',delete:'Deleted',day:'Attendance'};
 Object.assign(T.hi,{"paidFull": "पूरा पैसा मिला", "paidFullX": "पूरा पैसा दे दिया", "paidCredit": "उधार / कुछ बाकी", "errPaid": "चुनिए: पूरा पैसा मिला या उधार?", "errPaidX": "चुनिए: पूरा पैसा दिया या उधार?", "errDue": "उधार चुना है तो बाकी रकम भरिए।", "salK": "सैलरी", "advK": "एडवांस", "errSalK": "चुनिए: यह सैलरी है या एडवांस?", "noWorkWarn": "इस कारीगर की इस महीने कोई हाज़िरी नहीं है। फिर भी सैलरी? पक्का हो तो फिर से सेव दबाइए।", "bTake": "लेना है", "bOwe": "देना है", "bZero": "हिसाब बराबर"});Object.assign(T.en,{"paidFull": "Fully received", "paidFullX": "Fully paid", "paidCredit": "On credit / part due", "errPaid": "Choose: fully received or on credit?", "errPaidX": "Choose: fully paid or on credit?", "errDue": "Enter the amount still due.", "salK": "Salary", "advK": "Advance", "errSalK": "Choose: salary or advance?", "noWorkWarn": "This worker has no attendance this month. Salary anyway? Press Save again to confirm.", "bTake": "To receive", "bOwe": "To pay", "bZero": "Settled"});
+Object.assign(T.hi,{cashT:'शुरुआती नकद (हाथ में कितना था)'});Object.assign(T.en,{cashT:'Opening cash (cash in hand at start)'});
 function applyLang(){
 document.documentElement.lang=L;try{cbAll()}catch(_){}
 for(const el of document.querySelectorAll('[data-k]'))el.textContent=t(el.dataset.k);
@@ -580,6 +583,7 @@ for(const e of entries){const a=+e.amount||0;let d=0;
 const moved=a-(+e.due||0);
 if(e.type==='income')d=moved;else if(e.type==='expense')d=-moved;else if(e.type==='salary'&&!isCut(e))d=-a;
 else if(e.type==='payment')d=e.dir==='in'?a:-a;
+else if(e.type==='open'&&pname(e)===CASHP)d=a;
 else if(e.type==='cheque'&&e.status==='cleared')d=e.dir==='in'?a:-a;
 if(!d)continue;
 if(e.type==='cheque'||BANKM.indexOf(e.mode)>=0)bank+=d;else cash+=d}
@@ -594,8 +598,8 @@ renderWorkers();renderCheques();renderParties();renderJob();renderHome();renderN
 }
 function rowHtml(e){
 const parts=String(e.date).split('-'),m=+parts[1]||1,d=+parts[2]||1;
-const title=e.type==='open'?`${t('type').open}${e.party?' · '+e.party:''}`:e.type==='payment'?`${t('type').payment} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:e.type==='salary'?`${isAdv(e)?t('advance'):t('salary')}: ${e.worker||''}`:e.type==='cheque'?`${t('chq')} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:(e.cat||t('type')[e.type]);
-const sub=[e.type!=='cheque'&&e.party,e.type==='cheque'&&e.chqNo&&(t('no')+' '+e.chqNo),e.type==='cheque'&&e.bank,e.type==='open'&&t(e.dir==='in'?'openIn':'openOut'),e.type!=='cheque'&&e.type!=='open'&&e.mode&&(t('md')[e.mode]||e.mode),e.note].filter(Boolean).join(' · ');
+const title=e.type==='open'?(pname(e)===CASHP?t('cashT'):`${t('type').open}${e.party?' · '+e.party:''}`):e.type==='payment'?`${t('type').payment} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:e.type==='salary'?`${isAdv(e)?t('advance'):t('salary')}: ${e.worker||''}`:e.type==='cheque'?`${t('chq')} ${t('dirS')[e.dir]||''}${e.party?' · '+e.party:''}`:(e.cat||t('type')[e.type]);
+const sub=[e.type!=='cheque'&&e.party,e.type==='cheque'&&e.chqNo&&(t('no')+' '+e.chqNo),e.type==='cheque'&&e.bank,e.type==='open'&&pname(e)!==CASHP&&t(e.dir==='in'?'openIn':'openOut'),e.type!=='cheque'&&e.type!=='open'&&e.mode&&(t('md')[e.mode]||e.mode),e.note].filter(Boolean).join(' · ');
 const w=who(e.by);
 const chip=e.type==='cheque'?`<span class="chip ${e.status==='pending'?'pend':e.status==='bounced'?'bounce':''}">${t('st')[e.status]||''}</span>`:`<span class="chip">${t('type')[e.type]}</span>`;
 const cls=isIn(e)?'in':'out';
@@ -690,7 +694,7 @@ const partyBill=name=>Math.round(work.filter(x=>x.party===name&&!x.off).reduce((
 for(const e of entries){if(pname(e)!==name)continue;const a=+e.amount||0,d=+e.due||0;
 if(e.type==='income')b+=d;else if(e.type==='expense')b-=d;else if(e.type==='payment')b+=(e.dir==='in'?-a:a);else if(e.type==='open')b+=(e.dir==='in'?a:-a)}
 return Math.round(b*100)/100}
-function partyNames(){return [...new Set(entries.filter(e=>pname(e)&&((+e.due||0)>0||e.type==='payment'||e.type==='open')).map(pname).concat(parties.filter(x=>x.active).map(x=>x.name)).concat(work.map(x=>x.party).filter(Boolean)))]}
+function partyNames(){return [...new Set(entries.filter(e=>pname(e)&&pname(e)!==CASHP&&((+e.due||0)>0||e.type==='payment'||e.type==='open')).map(pname).concat(parties.filter(x=>x.active).map(x=>x.name)).concat(work.map(x=>x.party).filter(Boolean)))]}
 function balText(b){return b>0?`${t('toGet')} ${inr(b)}`:b<0?`${t('toGive')} ${inr(-b)}`:t('settled')}
 function renderParties(){
 const q=$('pq').value.trim().toLowerCase();
@@ -908,7 +912,7 @@ function repRange(){const f=$('rFrom').value,to=$('rTo').value;
 return entries.filter(e=>(!f||String(e.date)>=f)&&(!to||String(e.date)<=to))}
 function repText(){const ls=repRange();
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=sum('expense'),sal=salRange($('rFrom').value,$('rTo').value);
+const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0),sal=salRange($('rFrom').value,$('rTo').value);
 const L=[`${t('title')} · ${t('report')}`,`${$('rFrom').value.split('-').reverse().join('-')} ${t('to')} ${$('rTo').value.split('-').reverse().join('-')}`,'',
 `${t('jama')}: ${inr(inc)}`,`${t('kharch')}: ${inr(exp)}`,`${t('tSal')}: ${inr(sal)}`,`${t('profit')}: ${inr(inc-exp-sal)}`,''];
 for(const ty of ['expense','income']){
@@ -919,7 +923,7 @@ return L.join('\n')}
 function renderRep(){const ls=repRange();
 if(!ls.length){$('rOut').innerHTML=`<div class="empty">${t('noRep')}</div>`;return}
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=sum('expense'),sal=salRange($('rFrom').value,$('rTo').value);
+const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0),sal=salRange($('rFrom').value,$('rTo').value);
 let h=`<table class="rep"><tr><td>${t('jama')}</td><td class="num get">${inr(inc)}</td></tr><tr><td>${t('kharch')}</td><td class="num give">${inr(exp)}</td></tr><tr><td>${t('tSal')}</td><td class="num give">${inr(sal)}</td></tr><tr><td><b>${t('profit')}</b></td><td class="num">${inr(inc-exp-sal)}</td></tr>`;
 for(const ty of ['expense','income']){
 const by={};for(const e of ls.filter(e=>e.type===ty)){const k=e.cat||t('noCat');by[k]=(by[k]||0)+(+e.amount||0)}
@@ -1002,7 +1006,7 @@ $('cats').innerHTML=catList(x).map(v=>`<option value="${esc(v)}">`).join('');syn
 // Expense shop names: only those used 3+ times are suggested (one-off shops are just typed). Other types keep all names.
 function partyDl(){const ex=curType==='expense'||expQuick;const cnt={};for(const e of entries){if(!e.party)continue;if(ex&&e.type!=='expense')continue;cnt[e.party]=(cnt[e.party]||0)+1}
 $('parties').innerHTML=Object.keys(cnt).filter(k=>!ex||cnt[k]>=3).map(v=>`<option value="${esc(v)}">`).join('')}
-function catList(x){const own=cats.filter(c=>c.type===x).map(c=>c.name);
+function catList(x){const own=cats.filter(c=>c.type===x).map(c=>c.name);if(x==='expense'&&own.length&&own.indexOf(PRE)<0)own.push(PRE);
 return [...new Set((own.length?own:(CATS[x]||[])).concat(entries.filter(e=>e.type===x).map(e=>e.cat).filter(Boolean)))]}
 let advMode=false,expQuick=false,paidMode='',salMode='',advFixed=false,salFixed=false,noWorkAsked=false;
 function syncPaid(){const on=(curType==='income'||curType==='expense')&&!expQuick&&!!($('fParty').value.trim()||paidMode==='credit');$('gPaid').hidden=!on;
@@ -1025,6 +1029,7 @@ partyDl();
 if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode;$('seg').hidden=advMode; $('catEdit').hidden=expQuick;$('fChips').hidden=true;syncPaid();syncSal();
 if(expQuick){$('seg').hidden=true;$('gDue').hidden=true;$('fTitle').textContent=t('expT');
 $('fChips').innerHTML=catList('expense').slice(0,8).map(v=>`<button type="button" data-v="${esc(v)}">${esc(String(v).split(' / ')[L==='hi'?0:1]||v)}</button>`).join('')}
+if((e&&e.type==='open'&&pname(e)===CASHP)||openForm.cash){openForm.cash=false;$('fParty').value=CASHP;$('gParty').hidden=true;$('gPay').hidden=true;$('fPdir').value='in';$('seg').hidden=true;$('fTitle').textContent=t('cashT')}
 $('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
 }
 const close=()=>{$('sheet').hidden=true;if(curType==='open')curType='income'};
@@ -1386,6 +1391,7 @@ async function openLog(){lgRows=[];$('lgOut').innerHTML=`<div class="empty">…<
 try{lgRows=await call0('getLog')||[]}catch(err){$('lgOut').innerHTML=`<div class="empty">${esc(t('errSave')+(err&&err.message||err))}</div>`;return}
 renderLog()}
 $('hLogB').addEventListener('click',openLog);
+$('hCashB').addEventListener('click',()=>{curType='open';openForm.cash=true;const old=entries.find(x=>x.type==='open'&&pname(x)===CASHP);openForm(old||null)});
 $('lgClose').addEventListener('click',()=>{$('lgSheet').hidden=true});
 $('lgSheet').addEventListener('click',async ev=>{if(ev.target.id==='lgSheet'){$('lgSheet').hidden=true;return}
 const b=ev.target.closest('button[data-u]');if(!b||busy)return;const r=lgRows.find(x=>x.id===b.dataset.u);if(!r)return;
