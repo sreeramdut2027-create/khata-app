@@ -217,9 +217,11 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div id="gWorker"><label for="fWorker" data-k="worker"></label><select id="fWorker"></select>
 <label for="fFor" data-k="forMonth"></label><input id="fFor" type="month"></div>
 <div id="gPay"><label for="fPdir" data-k="dueL2"></label><select id="fPdir"></select></div>
-<div id="gDue"><label for="fDue" class="lbl"><span data-k="dueL"></span><button type="button" class="mini" id="fDueAll" data-k="dueAll"></button></label><input id="fDue" type="number" inputmode="decimal" min="0" step="any"><p class="note" style="margin:4px 0 0" data-k="dueHelp"></p></div>
 <div id="gCat"><label for="fCat" class="lbl"><span data-k="cat"></span><button type="button" class="mini" id="catEdit" data-k="catEditBtn"></button></label><input id="fCat" data-cb="cat" data-dl="cats"><datalist id="cats"></datalist><div class="chps" id="fChips" hidden></div></div>
 <div id="gParty"><label for="fParty" data-k="party"></label><input id="fParty" list="parties" autocomplete="off"><datalist id="parties"></datalist></div>
+<div id="gPaid" hidden><div class="seg" id="paidSeg"><button type="button" data-p="full" id="pdFull"></button><button type="button" data-p="credit" data-k="paidCredit"></button></div></div>
+<div id="gDue"><label for="fDue" class="lbl"><span data-k="dueL"></span><button type="button" class="mini" id="fDueAll" data-k="dueAll"></button></label><input id="fDue" type="number" inputmode="decimal" min="0" step="any"><p class="note" style="margin:4px 0 0" data-k="dueHelp"></p></div>
+<div id="gSal" hidden><div class="seg" id="salSeg"><button type="button" data-s="sal" data-k="salK"></button><button type="button" data-s="adv" data-k="advK"></button></div></div>
 <div id="gChq">
 <div class="two">
 <div><label for="fDir" data-k="chq"></label><select id="fDir"></select></div>
@@ -509,6 +511,7 @@ const who=id=>id?(users[id]||''):'';
 
 Object.assign(T.hi,{"openT": "पुराना बकाया", "openIn": "वह हमें देगा (लेना है)", "openOut": "हम उसे देंगे (देना है)", "openL": "किसका बकाया", "openBtn": "+ पुराना बकाया जोड़ें", "overdue": "{n} दिन से पैसा नहीं आया", "lockSt0": "खुला है", "lockSt1": "बंद है", "lockOn": "🔒 यह महीना बंद करो", "lockOff": "🔓 यह महीना फिर खोलो", "lockedMsg": "यह महीना बंद है। पहले होम में जाकर महीना खोलिए।", "lockedOk": "महीना बंद हो गया", "unlockedOk": "महीना खुल गया", "logT": "बदलाव का रिकॉर्ड", "logNote": "किसने क्या जोड़ा, बदला या हटाया। हटाई हुई एंट्री यहाँ से वापस ला सकते हैं।", "logEmpty": "अभी कोई रिकॉर्ड नहीं।", "undo": "वापस लाओ", "restored": "वापस आ गया", "wasL": "पहले", "kWork": "हाज़िरी", "kWorker": "कारीगर"});Object.assign(T.en,{"openT": "Opening balance", "openIn": "They will pay us (to get)", "openOut": "We will pay them (to give)", "openL": "Whose balance", "openBtn": "+ Add old balance", "overdue": "No payment for {n} days", "lockSt0": "is open", "lockSt1": "is locked", "lockOn": "🔒 Lock this month", "lockOff": "🔓 Unlock this month", "lockedMsg": "This month is locked. Unlock it from Home first.", "lockedOk": "Month locked", "unlockedOk": "Month unlocked", "logT": "Change log", "logNote": "Who added, changed or deleted what. A deleted entry can be brought back from here.", "logEmpty": "No records yet.", "undo": "Bring back", "restored": "Restored", "wasL": "Before", "kWork": "attendance", "kWorker": "worker"});
 T.hi.type.open='पुराना बकाया';T.en.type.open='Opening balance';T.hi.act={add:'जोड़ा',edit:'बदला',delete:'हटाया',day:'हाज़िरी'};T.en.act={add:'Added',edit:'Changed',delete:'Deleted',day:'Attendance'};
+Object.assign(T.hi,{"paidFull": "पूरा पैसा मिला", "paidFullX": "पूरा पैसा दे दिया", "paidCredit": "उधार / कुछ बाकी", "errPaid": "चुनिए: पूरा पैसा मिला या उधार?", "errPaidX": "चुनिए: पूरा पैसा दिया या उधार?", "errDue": "उधार चुना है तो बाकी रकम भरिए।", "salK": "सैलरी", "advK": "एडवांस", "errSalK": "चुनिए: यह सैलरी है या एडवांस?", "noWorkWarn": "इस कारीगर की इस महीने कोई हाज़िरी नहीं है। फिर भी सैलरी? पक्का हो तो फिर से सेव दबाइए।", "bTake": "लेना है", "bOwe": "देना है", "bZero": "हिसाब बराबर"});Object.assign(T.en,{"paidFull": "Fully received", "paidFullX": "Fully paid", "paidCredit": "On credit / part due", "errPaid": "Choose: fully received or on credit?", "errPaidX": "Choose: fully paid or on credit?", "errDue": "Enter the amount still due.", "salK": "Salary", "advK": "Advance", "errSalK": "Choose: salary or advance?", "noWorkWarn": "This worker has no attendance this month. Salary anyway? Press Save again to confirm.", "bTake": "To receive", "bOwe": "To pay", "bZero": "Settled"});
 function applyLang(){
 document.documentElement.lang=L;try{cbAll()}catch(_){}
 for(const el of document.querySelectorAll('[data-k]'))el.textContent=t(el.dataset.k);
@@ -994,13 +997,22 @@ if(x==='open'||x==='payment')$('fPdir').innerHTML=(x==='open'?[['in','openIn'],[
 document.querySelector('label[for=fPdir]').textContent=t(x==='open'?'openL':'dueL2');$('gParty').hidden=x==='salary';if(x==='payment'||x==='open')$('gParty').hidden=false;
 $('gDue').hidden=!(x==='income'||x==='expense');
 partyDl();
-$('cats').innerHTML=catList(x).map(v=>`<option value="${esc(v)}">`).join('');}
+$('cats').innerHTML=catList(x).map(v=>`<option value="${esc(v)}">`).join('');syncPaid();syncSal()}
 // Expense shop names: only those used 3+ times are suggested (one-off shops are just typed). Other types keep all names.
 function partyDl(){const ex=curType==='expense'||expQuick;const cnt={};for(const e of entries){if(!e.party)continue;if(ex&&e.type!=='expense')continue;cnt[e.party]=(cnt[e.party]||0)+1}
 $('parties').innerHTML=Object.keys(cnt).filter(k=>!ex||cnt[k]>=3).map(v=>`<option value="${esc(v)}">`).join('')}
 function catList(x){const own=cats.filter(c=>c.type===x).map(c=>c.name);
 return [...new Set((own.length?own:(CATS[x]||[])).concat(entries.filter(e=>e.type===x).map(e=>e.cat).filter(Boolean)))]}
-let advMode=false,expQuick=false; function openForm(e){ advMode=e?isAdv(e):!!openForm.adv;openForm.adv=false;expQuick=!e&&!owner&&!!openForm.quick;openForm.quick=false;
+let advMode=false,expQuick=false,paidMode='',salMode='',advFixed=false,salFixed=false,noWorkAsked=false;
+function syncPaid(){const on=(curType==='income'||curType==='expense')&&!expQuick&&!!($('fParty').value.trim()||paidMode==='credit');$('gPaid').hidden=!on;
+$('pdFull').textContent=t(curType==='expense'?'paidFullX':'paidFull');for(const b of $('paidSeg').children)b.setAttribute('aria-pressed',b.dataset.p===paidMode);
+$('gDue').hidden=!(on&&paidMode==='credit')}
+function syncSal(){const show=curType==='salary'&&!advFixed&&!salFixed;$('gSal').hidden=!show;for(const b of $('salSeg').children)b.setAttribute('aria-pressed',b.dataset.s===salMode);
+if(show){advMode=salMode==='adv';$('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode}}
+$('paidSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;paidMode=b.dataset.p;if(paidMode==='credit'&&!$('fDue').value)$('fDue').value=$('fAmt').value;if(paidMode==='full')$('fDue').value='';syncPaid()});
+$('salSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;salMode=b.dataset.s;noWorkAsked=false;syncSal();suggestAmt()});
+$('fParty').addEventListener('input',syncPaid); function openForm(e){ advMode=e?isAdv(e):!!openForm.adv;openForm.adv=false;expQuick=!e&&!owner&&!!openForm.quick;openForm.quick=false;
+advFixed=advMode;salFixed=!!(e&&isCut(e));salMode=e?(isAdv(e)?'adv':(isCut(e)?'':(e.type==='salary'?'sal':''))):'';noWorkAsked=false;paidMode=e&&(e.type==='income'||e.type==='expense')?((+e.due||0)>0?'credit':'full'):'';
 editId=e?e.id:null;$('fTitle').textContent=e?t('editE'):t('newE');$('fDel').hidden=!e;$('fDel').textContent=t('del');$('fDel').dataset.sure='';$('fErr').textContent='';
 setType(e?e.type:curType);
 $('fAmt').value=e?e.amount:'';$('fDate').value=e?e.date:today();$('fCat').value=e&&e.cat||'';$('fParty').value=e&&e.party||'';
@@ -1009,7 +1021,7 @@ if(e&&e.worker)$('fWorker').value=e.worker;
 $('fDue').value=e&&(+e.due||0)?e.due:'';$('fPdir').value=e&&(e.type==='payment'||e.type==='open')?(e.dir||'in'):'in';
 $('fFor').value=e&&e.type==='salary'?(e.forMonth||String(e.date).slice(0,7)):wm();$('fAmt').dataset.touched=e?'1':'';if(!e)suggestAmt();
 partyDl();
-if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode;$('seg').hidden=advMode; $('catEdit').hidden=expQuick;$('fChips').hidden=true;
+if(advMode){$('fTitle').textContent=t('advGive');$('fAmt').dataset.touched='1';if(!e)$('fAmt').value=''} $('fFor').hidden=advMode;document.querySelector('label[for=fFor]').hidden=advMode;$('seg').hidden=advMode; $('catEdit').hidden=expQuick;$('fChips').hidden=true;syncPaid();syncSal();
 if(expQuick){$('seg').hidden=true;$('gDue').hidden=true;$('fTitle').textContent=t('expT');
 $('fChips').innerHTML=catList('expense').slice(0,8).map(v=>`<button type="button" data-v="${esc(v)}">${esc(String(v).split(' / ')[L==='hi'?0:1]||v)}</button>`).join('')}
 $('sheet').hidden=false;setTimeout(()=>$('fAmt').focus(),50);
@@ -1019,7 +1031,7 @@ $('fChips').addEventListener('click',ev=>{const b=ev.target.closest('button');if
 function suggestAmt(){if(editId||advMode||curType!=='salary'||$('fAmt').dataset.touched)return;const w=workers.find(x=>x.name===$('fWorker').value);if(!w)return;const c=wCalc(w,$('fFor').value||wm());$('fAmt').value=c.left>0?Math.round(c.left*100)/100:''}
 $('fAmt').addEventListener('input',()=>{$('fAmt').dataset.touched='1'});
 $('fDueAll').addEventListener('click',()=>{$('fDue').value=$('fAmt').value});
-$('fWorker').addEventListener('change',suggestAmt);$('fFor').addEventListener('change',suggestAmt);
+$('fWorker').addEventListener('change',()=>{noWorkAsked=false;suggestAmt()});$('fFor').addEventListener('change',()=>{noWorkAsked=false;suggestAmt()});
 function toast(s,ms){const d=document.createElement('div');d.className='toast';d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2200)}
 
 $('form').addEventListener('submit',async ev=>{
@@ -1027,6 +1039,10 @@ ev.preventDefault();if(busy)return;
 const amt=parseFloat($('fAmt').value);
 if(!(amt>0)){$('fErr').textContent=t('errAmt');return}
 if(curType==='salary'&&!$('fWorker').value){$('fErr').textContent=t('errW');return}
+if(!$('gSal').hidden&&!salMode){$('fErr').textContent=t('errSalK');return}
+if(!$('gPaid').hidden&&!paidMode){$('fErr').textContent=t(curType==='expense'?'errPaidX':'errPaid');return}
+if(paidMode==='credit'&&!$('gDue').hidden&&!(parseFloat($('fDue').value)>0)){$('fErr').textContent=t('errDue');return}
+if(curType==='salary'&&!advMode&&!editId&&!noWorkAsked){const w=workers.find(x=>x.name===$('fWorker').value);if(w&&!(wCalc(w,$('fFor').value||wm()).earned>0)){noWorkAsked=true;$('fErr').textContent=t('noWorkWarn');return}}
 if((curType==='payment'||curType==='open')&&!$('fParty').value.trim()){$('fErr').textContent=t('errParty');return}
 const prev=entries.find(x=>x.id===editId);
 if(isLk($('fDate').value||today())||(prev&&isLk(prev.date))){$('fErr').textContent=t('lockedMsg');return}
@@ -1036,9 +1052,9 @@ cat:(c==='income'||c==='expense')?$('fCat').value.trim():(c==='salary'&&advMode?
 mode:c==='cheque'?'cheque':$('fMode').value,worker:c==='salary'?$('fWorker').value:'',dir:c==='cheque'?$('fDir').value:(c==='payment'||c==='open')?$('fPdir').value:'',
 chqNo:c==='cheque'?$('fChqNo').value.trim():'',bank:c==='cheque'?$('fBank').value.trim():'',status:c==='cheque'?$('fChqSt').value:'',
 by:prev?prev.by:'',at:prev?prev.at:Date.now(),editedBy:'',forMonth:c==='salary'&&!advMode?($('fFor').value||$('fDate').value.slice(0,7)):'',
-due:(c==='income'||c==='expense')?Math.max(0,Math.min(parseFloat($('fDue').value)||0,amt)):0};
+due:(c==='income'||c==='expense')&&paidMode==='credit'?Math.max(0,Math.min(parseFloat($('fDue').value)||0,amt)):0};
 busy=true;$('fSave').disabled=true;
-try{const d=await call('saveEntry',e);busy=false;close();take(d);toast(t('saved'))}
+try{const d=await call('saveEntry',e);busy=false;close();take(d);let msg=t('saved');if(e.party&&(c==='income'||c==='expense'||c==='payment')){const bb=partyBal(e.party);msg+=' · '+e.party+': '+(bb>0?t('bTake')+' '+inr(bb):bb<0?t('bOwe')+' '+inr(-bb):t('bZero'))}toast(msg,3800)}
 catch(err){$('fErr').textContent=t('errSave')+(err&&err.message||err)}
 finally{busy=false;$('fSave').disabled=false}
 });
