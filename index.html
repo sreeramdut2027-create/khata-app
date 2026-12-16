@@ -610,8 +610,8 @@ const title=e.type==='open'?(pname(e)===CASHP?t('cashT'):`${t('type').open}${e.p
 const sub=[e.type!=='cheque'&&e.party,e.type==='cheque'&&e.chqNo&&(t('no')+' '+e.chqNo),e.type==='cheque'&&e.bank,e.type==='open'&&pname(e)!==CASHP&&t(e.dir==='in'?'openIn':'openOut'),e.type!=='cheque'&&e.type!=='open'&&e.mode&&(t('md')[e.mode]||e.mode),e.note].filter(Boolean).join(' · ');
 const w=who(e.by);
 const chip=e.type==='cheque'?`<span class="chip ${e.status==='pending'?'pend':e.status==='bounced'?'bounce':''}">${t('st')[e.status]||''}</span>`:`<span class="chip">${t('type')[e.type]}</span>`;
-const cls=isIn(e)?'in':'out';
-return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${e.type==='open'?'':cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
+const cash0=e.type==='open'&&pname(e)===CASHP,cls=isIn(e)||cash0?'in':'out';
+return `<div class="row ${cls}" data-id="${esc(e.id)}" tabindex="0"><div class="d"><b>${d}</b>${esc(t('months')[m-1].slice(0,3))}</div><div><div class="t">${esc(title)} ${chip}</div><div class="s">${esc(sub)}${w?' · '+esc(w)+' '+t('wrote'):''}</div></div><div class="amt num ${cls}">${e.type==='open'&&!cash0?'':cls==='in'?'+':'−'}${inr(+e.amount||0)}</div></div>`;
 }
 // a worker's photo travels once and then lives in the phone's own storage
 const photos={};
