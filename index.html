@@ -88,6 +88,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cover{padding:10px max(4vw,16px) 12px;border-bottom:4px solid var(--gold)}
 .cover h1{font-size:20px}.big{margin:0;font-size:12px}.profit{font-size:26px}.status{font-size:12px;margin-top:2px}
 .cover .mon,.cover .lang{min-height:38px;padding:4px 8px;font-size:14px}
+body:not(.ws) .cover.slim h1,.cover.slim #hOwn{display:none}body:not(.ws) .cover.slim #lang{display:none}.cover.slim{padding:6px max(4vw,16px) 6px}body:not(.ws) .cover.slim .top{justify-content:flex-end}
 main{padding-bottom:150px}
 .bnav{position:fixed;left:0;right:0;bottom:0;display:grid;background:var(--paper);border-top:1px solid var(--rule);z-index:4;padding-bottom:env(safe-area-inset-bottom)}
 .nb{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:12px;color:var(--mute);cursor:pointer}
@@ -139,7 +140,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <div class="tile"><span data-k="hDena"></span><b class="num" id="hDena">₹0</b></div>
 <div class="tile"><span data-k="hCash"></span><b class="num" id="hCash">₹0</b></div>
 </div>
-<div class="hbar"><button class="pri" type="button" id="hAddB" data-k="hAdd"></button><button class="ghost" type="button" id="hDayB" data-k="hDay"></button></div>
+<div class="hbar"><button class="pri" type="button" id="hAddB" data-k="hAdd"></button> </div>
 <div class="box mny" id="hLock"><span id="hLockT"></span><button class="ghost" type="button" id="hLockB" style="margin-top:8px;width:100%;justify-content:center"></button></div>
 <button class="ghost mny" type="button" id="hLogB" style="width:100%;justify-content:center;margin:8px 0" data-k="logT"></button>
 <button class="ghost mny" type="button" id="hCashB" style="width:100%;justify-content:center;margin:0 0 8px" data-k="cashT"></button>
@@ -1290,6 +1291,7 @@ function go(v){if(!owner&&OWNV.includes(v))v='day';view=v;
 for(const k in SECT)$(SECT[k]).hidden=k!==v;
 if(v==='day'){$('daP').value='';$('daI').value='';if(!$('dDate').value)$('dDate').value=today();$('dErr').textContent='';dayDirty=false;renderDay()}
 if(v==='lots')renderLots();$('fab').hidden=!(owner&&(v==='home'||v==='all'));
+document.querySelector('.cover').classList.toggle('slim',v!=='home');
 renderNav();scrollTo(0,0)}
 const IC={home:'M5 12l-2 0l9 -9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6',
 parties:'M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0 -3 -3.85',
@@ -1317,7 +1319,7 @@ if(b.dataset.v==='exp'){curType='expense';openForm.quick=true;openForm(null);ret
 for(const b of document.querySelectorAll('#vMore [data-m]'))b.addEventListener('click',()=>{const m=b.dataset.m;
 if(m==='rep')$('repBtn').click();else if(m==='fix')$('fixBtn').click();else go(m)});
 $('hAddB').addEventListener('click',()=>openForm(null));
-$('hDayB').addEventListener('click',()=>go('day'));
+ 
 $('eye').addEventListener('click',()=>{hideAmt=!hideAmt;try{localStorage.setItem('khata-show',hideAmt?'0':'1')}catch(_){}render()});
 $('lockBtn').addEventListener('click',()=>lockNow());
 function lockNow(){owner=false;month=today().slice(0,7);
