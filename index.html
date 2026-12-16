@@ -32,6 +32,7 @@ main{max-width:980px;margin:0 auto;padding:14px max(4vw,16px) 110px}
 .tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 #gPaid,#gSal{margin:10px 0 6px}
+.bkt{display:flex;gap:6px;margin-top:8px}.bkt .lang{min-height:36px;font-size:14px;padding:6px 10px}.bkt .lang[aria-pressed=true]{background:#fff;color:var(--red)}
 .bar input,.bar select{flex:1 1 150px;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px}
 .ledger{background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--rule);border-left:4px solid transparent;cursor:pointer}
@@ -119,7 +120,7 @@ body.ws .mny,body.ws .dr,body.ws .dsum{display:none!important}
 <header class="cover"><div class="in">
 <div class="top"><div><h1 id="hTitle" data-k="title"></h1><div id="hOwn" hidden>
 <div class="big" id="plabel"></div>
-<div class="profit num" id="profit">₹0</div>
+<div class="profit num" id="profit">₹0</div><div class="bkt" id="bkTabs"><button type="button" class="lang" data-b="day" data-k="bkDay"></button><button type="button" class="lang" data-b="pakki" data-k="bkPk"></button></div><div class="status" id="bkNote"></div>
 </div></div><div class="ctl"><button class="lang" id="eye" type="button" hidden></button><select class="mon" id="mon" hidden></select><button class="lang" id="lang">English</button><button class="lang" id="lockBtn" type="button" hidden data-k="lockB"></button></div></div>
 <div class="status" id="status"></div><div class="tiles" hidden>
 <div class="tile"><span data-k="tIn"></span><b class="num" id="tIn">₹0</b></div>
@@ -507,7 +508,8 @@ const t=k=>T[L][k];
 let hideAmt=true;try{hideAmt=localStorage.getItem('khata-show')!=='1'}catch(_){}
 const mk=v=>hideAmt?'₹ ••••':v;
 
-const isCut=e=>e.type==='salary'&&e.cat==='advcut',isAdv=e=>e.type==='salary'&&e.cat==='advance'; const PRE='पेशगी-डिपॉज़िट / Prepaid-Deposit',CASHP='शुरुआती नकद',isPre=e=>e.type==='expense'&&e.cat===PRE;
+const isCut=e=>e.type==='salary'&&e.cat==='advcut',isAdv=e=>e.type==='salary'&&e.cat==='advance'; let book='day';
+const PRE='पेशगी-डिपॉज़िट / Prepaid-Deposit',CASHP='शुरुआती नकद',isPre=e=>e.type==='expense'&&e.cat===PRE;
 const sign=e=>isCut(e)||isPre(e)?0:e.type==='income'?1:(e.type==='expense'||e.type==='salary')?-1:e.type==='cheque'?(e.status==='cleared'?(e.dir==='in'?1:-1):0):0;
 const isIn=e=>e.type==='income'||((e.type==='cheque'||e.type==='payment')&&e.dir==='in');
 const who=id=>id?(users[id]||''):'';
@@ -516,6 +518,7 @@ Object.assign(T.hi,{"openT": "पुराना बकाया", "openIn": "�
 T.hi.type.open='पुराना बकाया';T.en.type.open='Opening balance';T.hi.act={add:'जोड़ा',edit:'बदला',delete:'हटाया',day:'हाज़िरी'};T.en.act={add:'Added',edit:'Changed',delete:'Deleted',day:'Attendance'};
 Object.assign(T.hi,{"paidFull": "पूरा पैसा मिला", "paidFullX": "पूरा पैसा दे दिया", "paidCredit": "उधार / कुछ बाकी", "errPaid": "चुनिए: पूरा पैसा मिला या उधार?", "errPaidX": "चुनिए: पूरा पैसा दिया या उधार?", "errDue": "उधार चुना है तो बाकी रकम भरिए।", "salK": "सैलरी", "advK": "एडवांस", "errSalK": "चुनिए: यह सैलरी है या एडवांस?", "noWorkWarn": "इस कारीगर की इस महीने कोई हाज़िरी नहीं है। फिर भी सैलरी? पक्का हो तो फिर से सेव दबाइए।", "bTake": "लेना है", "bOwe": "देना है", "bZero": "हिसाब बराबर"});Object.assign(T.en,{"paidFull": "Fully received", "paidFullX": "Fully paid", "paidCredit": "On credit / part due", "errPaid": "Choose: fully received or on credit?", "errPaidX": "Choose: fully paid or on credit?", "errDue": "Enter the amount still due.", "salK": "Salary", "advK": "Advance", "errSalK": "Choose: salary or advance?", "noWorkWarn": "This worker has no attendance this month. Salary anyway? Press Save again to confirm.", "bTake": "To receive", "bOwe": "To pay", "bZero": "Settled"});
 Object.assign(T.hi,{cashT:'शुरुआती नकद (हाथ में कितना था)'});Object.assign(T.en,{cashT:'Opening cash (cash in hand at start)'});
+Object.assign(T.hi,{bkDay:'रोज़ का खाता',bkPk:'पक्की बही',bkNote:'रोज़ के खाते से फ़र्क़ {d}: पार्टी का उधार और कारीगरों का बाकी'});Object.assign(T.en,{bkDay:'Daily account',bkPk:'Final book',bkNote:'Difference from daily account {d}: party credit and workers pending'});
 function applyLang(){
 document.documentElement.lang=L;try{cbAll()}catch(_){}
 for(const el of document.querySelectorAll('[data-k]'))el.textContent=t(el.dataset.k);
@@ -574,9 +577,13 @@ const me_=entries.filter(inMonth);let tin=0,tout=0,tsal=0;
 for(const e of me_){const s=sign(e),a=+e.amount||0;if(s>0)tin+=a;else if(s<0){if(e.type!=='salary')tout+=a}}
 tsal=month==='all'?salCostAll():salCostM(month);
 for(const e of me_){if(e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e)))tin+=+e.amount||0} const p=tin-tout-tsal;
-$('profit').textContent=mk((p<0?'−':'')+inr(Math.abs(p)));
-$('plabel').textContent=month==='all'?t('pAll'):t('pMonth');
-$('tIn').textContent=inr(tin);$('tOut').textContent=inr(tout);$('tSal').textContent=inr(tsal);
+let ci=0,ce=0,cs=0;for(const e of me_){const a=+e.amount||0,mv=a-(+e.due||0);if(e.type==='income')ci+=mv;else if(e.type==='expense'){if(!isPre(e))ce+=mv}else if(e.type==='payment'){if(e.dir==='in')ci+=a;else ce+=a}else if(e.type==='salary'&&!isAdv(e))cs+=a}
+const pk=book==='pakki',V=pk?{i:ci,o:ce,s:cs,p:ci-ce-cs}:{i:tin,o:tout,s:tsal,p:p};
+$('profit').textContent=mk((V.p<0?'−':'')+inr(Math.abs(V.p)));
+$('plabel').textContent=(pk?t('bkPk')+' · ':'')+(month==='all'?t('pAll'):t('pMonth'));
+$('bkNote').textContent=pk?t('bkNote').replace('{d}',mk(inr(Math.abs(Math.round((p-V.p)*100)/100)))):'';
+for(const b of $('bkTabs').children)b.setAttribute('aria-pressed',b.dataset.b===book);
+$('tIn').textContent=inr(V.i);$('tOut').textContent=inr(V.o);$('tSal').textContent=inr(V.s);
 $('tChq').textContent=entries.filter(e=>e.type==='cheque'&&e.status==='pending').length;
 const BANKM=['upi','bank','card'];let cash=0,bank=0;
 for(const e of entries){const a=+e.amount||0;let d=0;
@@ -1391,6 +1398,7 @@ async function openLog(){lgRows=[];$('lgOut').innerHTML=`<div class="empty">…<
 try{lgRows=await call0('getLog')||[]}catch(err){$('lgOut').innerHTML=`<div class="empty">${esc(t('errSave')+(err&&err.message||err))}</div>`;return}
 renderLog()}
 $('hLogB').addEventListener('click',openLog);
+$('bkTabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){book=b.dataset.b;render()}});
 $('hCashB').addEventListener('click',()=>{curType='open';openForm.cash=true;const old=entries.find(x=>x.type==='open'&&pname(x)===CASHP);openForm(old||null)});
 $('lgClose').addEventListener('click',()=>{$('lgSheet').hidden=true});
 $('lgSheet').addEventListener('click',async ev=>{if(ev.target.id==='lgSheet'){$('lgSheet').hidden=true;return}
