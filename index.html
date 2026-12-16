@@ -952,21 +952,21 @@ function repRange(){const f=$('rFrom').value,to=$('rTo').value;
 return entries.filter(e=>(!f||String(e.date)>=f)&&(!to||String(e.date)<=to))}
 function repText(){const ls=repRange();
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0),sal=salRange($('rFrom').value,$('rTo').value);
+const chq=d=>ls.filter(e=>e.type==='cheque'&&e.status==='cleared'&&e.dir===d).reduce((a,e)=>a+(+e.amount||0),0);const inc=sum('income')+chq('in')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0)+chq('out'),sal=salRange($('rFrom').value,$('rTo').value);
 const L=[`${t('title')} · ${t('report')}`,`${$('rFrom').value.split('-').reverse().join('-')} ${t('to')} ${$('rTo').value.split('-').reverse().join('-')}`,'',
 `${t('jama')}: ${inr(inc)}`,`${t('kharch')}: ${inr(exp)}`,`${t('tSal')}: ${inr(sal)}`,`${t('profit')}: ${inr(inc-exp-sal)}`,''];
 for(const ty of ['expense','income']){
-const by={};for(const e of ls.filter(e=>e.type===ty)){const k=e.cat||t('noCat');by[k]=(by[k]||0)+(+e.amount||0)}
+const by={};for(const e of ls.filter(e=>e.type===ty||(e.type==='cheque'&&e.status==='cleared'&&e.dir===(ty==='income'?'in':'out')))){const k=e.type==='cheque'?t('type').cheque:(e.cat||t('noCat'));by[k]=(by[k]||0)+(+e.amount||0)}
 const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
 if(ks.length){L.push(`${t('type')[ty]} — ${t('catWise')}`);ks.forEach(k=>L.push(`• ${k}: ${inr(by[k])}`));L.push('')}}
 return L.join('\n')}
 function renderRep(){const ls=repRange();
 if(!ls.length){$('rOut').innerHTML=`<div class="empty">${t('noRep')}</div>`;return}
 const sum=ty=>ls.filter(e=>e.type===ty&&!isCut(e)).reduce((a,e)=>a+(+e.amount||0),0);
-const inc=sum('income')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0),sal=salRange($('rFrom').value,$('rTo').value);
+const chq=d=>ls.filter(e=>e.type==='cheque'&&e.status==='cleared'&&e.dir===d).reduce((a,e)=>a+(+e.amount||0),0);const inc=sum('income')+chq('in')+ls.filter(e=>e.type==='payment'&&e.dir==='in'&&partyIsNew(pname(e))).reduce((a,e)=>a+(+e.amount||0),0),exp=ls.filter(e=>e.type==='expense'&&!isPre(e)).reduce((a,x)=>a+(+x.amount||0),0)+chq('out'),sal=salRange($('rFrom').value,$('rTo').value);
 let h=`<table class="rep"><tr><td>${t('jama')}</td><td class="num get">${inr(inc)}</td></tr><tr><td>${t('kharch')}</td><td class="num give">${inr(exp)}</td></tr><tr><td>${t('tSal')}</td><td class="num give">${inr(sal)}</td></tr><tr><td><b>${t('profit')}</b></td><td class="num">${inr(inc-exp-sal)}</td></tr>`;
 for(const ty of ['expense','income']){
-const by={};for(const e of ls.filter(e=>e.type===ty)){const k=e.cat||t('noCat');by[k]=(by[k]||0)+(+e.amount||0)}
+const by={};for(const e of ls.filter(e=>e.type===ty||(e.type==='cheque'&&e.status==='cleared'&&e.dir===(ty==='income'?'in':'out')))){const k=e.type==='cheque'?t('type').cheque:(e.cat||t('noCat'));by[k]=(by[k]||0)+(+e.amount||0)}
 const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
 if(ks.length){h+=`<tr class="h"><td colspan="2">${t('type')[ty]} — ${t('catWise')}</td></tr>`;
 ks.forEach(k=>{h+=`<tr><td>${esc(k)}</td><td class="num">${inr(by[k])}</td></tr>`})}}
