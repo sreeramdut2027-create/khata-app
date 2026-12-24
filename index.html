@@ -1383,7 +1383,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$('wSheet').hidden
 const SECT={home:'vHome',parties:'vParties',workers:'vWorkers',job:'vJob',more:'vMore',all:'vAll',cheques:'vCheques',day:'vDay',lots:'vLots',summary:'vSummary',inv:'vInv',loan:'vLoan',acct:'vAcct',wk:'vWk'};
 const NAVOF={summary:'more',all:'more',cheques:'more',lots:'more',inv:'more',loan:'more',day:'workers'};
 const OWNV=['summary','home','parties','job','more','all','cheques','lots','inv','loan','acct','wk'];
-function go(v){if(!owner&&OWNV.includes(v))v='day';view=v;
+var fromV='home';function go(v){if(!owner&&OWNV.includes(v))v='day';if(v!==view)fromV=view;view=v;
 for(const k in SECT)$(SECT[k]).hidden=k!==v;
 if(v==='day'){$('daP').value='';$('daI').value='';if(!$('dDate').value)$('dDate').value=today();$('dErr').textContent='';dayDirty=false;renderDay()}
 if(v==='lots')renderLots();if(v==='summary')renderSummary();if(v==='inv')renderInv();if(v==='loan')renderLoan();if(v==='acct')renderAcct();if(v==='wk')renderWk();$('fab').hidden=!(owner&&(v==='home'||v==='all'));
@@ -1547,9 +1547,9 @@ else if(n<navDepth){const d=navDepth-n;navDepth=n;navBusy=true;history.go(-d)}}
 const navWatch=new MutationObserver(navSync);
 for(const id of SHEETS)navWatch.observe($(id),{attributes:true,attributeFilter:['hidden']});
 addEventListener('popstate',()=>{if(navBusy){navBusy=false;return}
-const v=openSheets();if(!v.length){navDepth=0;return}
+const v=openSheets();if(!v.length){const had=navDepth;navDepth=0;if(had)return;pgBack();return}
 navBusy=true;navDepth=Math.max(0,navDepth-1);$(v[v.length-1]).hidden=true;
-setTimeout(()=>{navBusy=false},0)});
+setTimeout(()=>{navBusy=false},0)}); const SUBV=['summary','inv','loan','acct','wk','all','cheques','lots']; function pgBack(){const root=owner?'home':'day';if(view===root){history.back();return} let p=root;if(owner){if(SUBV.includes(view))p=fromV==='home'?'home':'more';else if(view==='day')p='workers'} go(p);history.pushState({k:'pg'},'')} try{if(!(history.state&&history.state.k==='pg'))history.pushState({k:'pg'},'')}catch(_){}
 
 function setAuth(m){aMode=m;for(const b of $('aSeg').children)b.setAttribute('aria-pressed',b.dataset.a===m);otpFor='';$('gOtp').hidden=true;$('gName').hidden=m!=='register';$('aTitle').textContent=m==='register'?t('aT2'):t('aT1');$('aGo').textContent=m==='register'?t('aSend'):t('aLogin');$('aErr').textContent=''}
 function logout(){setAuth('login');token='';meName='';try{localStorage.removeItem('khata-auth');localStorage.removeItem('khata-data')}catch(_){}entries=[];workers=[];work=[];job=[];cats=[];fixed=[];parties=[];items=[];rates=[];for(const x of ['wSheet','dSheet','pSheet','jSheet','cSheet','rSheet','xSheet','lSheet','sSheet'])$(x).hidden=true;loaded=false;owner=false;try{localStorage.removeItem('khata-pin');localStorage.removeItem('khata-ptry')}catch(_){}$('kSheet').hidden=true;render();go('day');$('auth').hidden=false}
